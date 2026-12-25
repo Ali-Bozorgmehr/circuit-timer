@@ -1,4 +1,6 @@
-# Circuit Timer
+# Circuit Timer by Ali
+
+Developed by **Ali Bozorgmehr** ([@ali.science.fitness](https://www.instagram.com/ali.science.fitness))
 
 A circuit group-training timer with Dutch voice announcements and optional music.
 Set the number of stations, work time, rest time, rounds and rest between rounds — all in seconds.
