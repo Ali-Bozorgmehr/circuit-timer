@@ -69,6 +69,15 @@
       .summary .detail, .timer-total .detail { margin: 10px 0 0; font-size: 16px; color: var(--dim); }
       .summary .breakdown, .timer-total .breakdown { margin: 4px 0 0; font-size: 14px; color: var(--dim); }
 
+      .resume-banner { margin-top: 26px; background: #14240f; border: 2px solid var(--green); border-radius: 22px; padding: 20px 16px; text-align: center; }
+      .resume-title { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 900; }
+      .resume-sub { margin: 8px 0 0; font-size: 15px; line-height: 1.5; font-weight: 700; color: var(--dim); }
+      .resume-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+      .resume-actions button { min-height: 66px; border-radius: 16px; padding: 14px 10px; font-size: 18px; font-weight: 900; line-height: 1.2; }
+      .resume-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .resume-go { background: var(--green); color: #04150a; }
+      .resume-discard { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
       .group { margin-top: 30px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 16px 22px; }
       .group-head { margin-bottom: 6px; }
       .group-title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.01em; }
@@ -222,6 +231,15 @@
         <section class="summary" aria-label="Plan summary">
           <h1 class="brand">Circuit Timer <span class="by-ali">by Ali</span></h1>
           <p class="brand-credit">Developed by <span class="dev-name">Ali Bozorgmehr</span></p>
+        </section>
+
+        <section class="resume-banner" id="resumeBanner" aria-label="Previous session" aria-describedby="resumeSub" hidden>
+          <p class="resume-title" id="resumeTitle">Previous session found</p>
+          <p class="resume-sub" id="resumeSub"></p>
+          <div class="resume-actions">
+            <button type="button" class="resume-go" id="resumeSessionBtn">▶ Resume session</button>
+            <button type="button" class="resume-discard" id="discardSessionBtn">✕ Discard</button>
+          </div>
         </section>
 
         <section class="group" aria-label="Timer settings">
@@ -382,12 +400,20 @@
             <li><strong>▶ Start training</strong> — starts your training with the settings on this screen.</li>
           </ul>
 
+          <h3>Opening the app again</h3>
+          <ul>
+            <li>When you open the app, you always see the setup screen first. An old training never starts by itself — also not after you close the app completely and open it again.</li>
+            <li><strong>▶ Resume session</strong> — only shows at the top of the setup screen when an unfinished training was saved. Tap it to continue that training at the correct round, station and time. If it was running, its clock kept going while the app was closed.</li>
+            <li><strong>✕ Discard</strong> — deletes that saved old training, so you can start a new one with ▶ Start training.</li>
+            <li>If the old training already finished while the app was closed, it disappears by itself and you just see the setup screen.</li>
+          </ul>
+
           <h3>During training</h3>
           <ul>
             <li><strong>❚❚ Pause</strong> — stops the timer for a moment. The button then changes to Resume.</li>
             <li><strong>▶ Resume</strong> — continues the training where you paused it.</li>
             <li><strong>Skip ⏭</strong> — ends this part now and goes to the next part (for example from work to rest).</li>
-            <li><strong>■ Stop</strong> — ends the training and goes back to the setup screen.</li>
+            <li><strong>■ Stop</strong> — ends the training, deletes the saved session and goes back to the setup screen. Next time you open the app, no old session is waiting.</li>
             <li><strong>↻ Restart</strong> — starts the same training again from the beginning.</li>
             <li><strong>🔊 Voice on / 🔇 Voice off</strong> — turns the spoken announcements on or off during training.</li>
             <li><strong>🌙 Dim / ☀ Bright</strong> — makes the screen very dark, or back to normal brightness.</li>
@@ -536,7 +562,10 @@
          Voice announcements are the core. Optional music plays from a
          "music" folder next to this file in the user's repository (found
          automatically on GitHub Pages); everything else works offline.
-         Settings, presets and a running session persist in localStorage. */
+         Settings and presets persist in localStorage. An unfinished
+         session is saved too, but a fresh launch always lands on setup
+         and only offers it in a Resume / Discard banner — it never
+         auto-enters or auto-resumes the old session. */
 
       var DEFAULT_CONFIG = {
         stations: 10, workSec: 40, restSec: 20, rounds: 3,
@@ -815,6 +844,8 @@
       var tickTimer = null;
       var announcements = [];
       var soundBlocked = false;
+      var pendingSession = null;    /* saved session offered on setup, not entered */
+      var pendingTimer = null;
       var voices = [];
 
       function $(id) { return document.getElementById(id); }
@@ -863,6 +894,9 @@
       }
       function savePresets() { storageSet(PRESETS_KEY, presets); }
       function persistSession(st) {
+        /* A finished session is never saved: the next launch must land on
+           a clean setup screen with no Resume banner. */
+        if (st === "done") { storageRemove(SESSION_KEY); return; }
         storageSet(SESSION_KEY, {
           v: 1, config: config, index: index, endsAt: endsAt,
           remainingMs: remainingMs, status: st, halfway: halfwayDone
@@ -2311,7 +2345,8 @@
           /* Let the final voice finish before releasing the audio
              session (silent-switch workaround). */
           stopKeepAliveWhenVoiceIdle();
-          persistSession("done");
+          storageRemove(SESSION_KEY); /* finished: no banner next launch */
+          clearPendingSessionBanner();
           renderSession();
           return;
         }
@@ -2391,6 +2426,7 @@
         /* Audio first, synchronously inside this tap: iOS only unlocks Web
            Audio (and the silent-switch workaround) from the gesture itself. */
         audio.startKeepAlive();
+        clearPendingSessionBanner(); /* starting fresh replaces any saved session */
         steps = newSteps;
         index = 0;
         halfwayDone = false;
@@ -2446,7 +2482,8 @@
       function stopSession() {
         status = "idle";
         stopTicking();
-        storageRemove(SESSION_KEY);
+        storageRemove(SESSION_KEY); /* stopped: no banner next launch */
+        clearPendingSessionBanner();
         releaseWakeLock();
         stopMusic(true);
         audio.stopKeepAlive();
@@ -2469,76 +2506,149 @@
         audio.beep(880, 120, true); /* suppressed while voice plays */
       }
 
-      /* Restore a saved session once on load: if iOS reloaded the page while
-         the screen was off, land on the correct phase/time (or finished). */
-      function restoreSession() {
+      /* ---------- saved session: offer, never auto-resume ----------
+         A fresh launch (app swiped closed and reopened, page reloaded)
+         always lands on the setup screen. If an unfinished session was
+         saved, it is only offered in a banner there: Resume enters it at
+         the correct wall-clock phase/time, Discard deletes it. A session
+         whose end already passed while the app was closed (or a saved
+         "done" from an older version) is cleared silently — no finished
+         screen on launch. Returning to the still-open app (screen
+         lock/unlock, switching apps, back-forward cache) does not rerun
+         this: onReturn/syncTimer catch the live session up as before. */
+      function savedSessionSnapshot(now) {
         var saved = storageGet(SESSION_KEY);
-        if (!saved || saved.v !== 1 || !saved.config ||
+        if (!saved) return null;
+        if (saved.v !== 1 || !saved.config ||
             typeof saved.index !== "number" || typeof saved.endsAt !== "number" ||
             typeof saved.remainingMs !== "number" ||
-            ["running", "paused", "done"].indexOf(saved.status) === -1) return;
+            ["running", "paused"].indexOf(saved.status) === -1) {
+          storageRemove(SESSION_KEY); /* invalid or already finished */
+          return null;
+        }
         var cfg = sanitizeConfig(saved.config);
         var savedSteps = buildSteps(cfg);
         if (!savedSteps.length || saved.index < 0 || saved.index >= savedSteps.length) {
           storageRemove(SESSION_KEY);
+          return null;
+        }
+        var idx = saved.index;
+        var ends = saved.endsAt;
+        var remaining = 0;
+        var halfway = saved.halfway === true;
+        if (saved.status === "running") {
+          /* The clock kept running while the app was closed: walk forward
+             through every elapsed phase to the one that is current now. */
+          while (ends <= now) {
+            var next = savedSteps[idx + 1];
+            if (!next) { storageRemove(SESSION_KEY); return null; } /* finished while closed */
+            idx++;
+            ends += next.durationMs;
+            halfway = false;
+          }
+          remaining = ends - now;
+          if (remaining > savedSteps[idx].durationMs) {
+            /* Clock moved backwards: never show more than the full phase. */
+            remaining = savedSteps[idx].durationMs;
+            ends = now + remaining;
+          }
+        } else {
+          /* Paused: time was frozen, so the saved remaining is exact. */
+          remaining = Math.min(Math.max(saved.remainingMs, 0), savedSteps[idx].durationMs);
+          while (remaining <= 0) {
+            var after = savedSteps[idx + 1];
+            if (!after) { storageRemove(SESSION_KEY); return null; }
+            idx++;
+            remaining = after.durationMs;
+            halfway = false;
+          }
+          ends = now + remaining;
+        }
+        var step = savedSteps[idx];
+        if (step.kind === "work" && remaining <= step.durationMs / 2) halfway = true;
+        var totalRemaining = remaining;
+        for (var i = idx + 1; i < savedSteps.length; i++) totalRemaining += savedSteps[i].durationMs;
+        return {
+          config: cfg, steps: savedSteps, index: idx, endsAt: ends,
+          remainingMs: remaining, totalRemainingMs: totalRemaining,
+          status: saved.status, halfway: halfway
+        };
+      }
+      function clearPendingSessionBanner() {
+        pendingSession = null;
+        if (pendingTimer) { clearInterval(pendingTimer); pendingTimer = null; }
+        var banner = $("resumeBanner");
+        if (banner) banner.hidden = true;
+      }
+      function refreshPendingBanner() {
+        if (view !== "setup") return;
+        var snap = savedSessionSnapshot(Date.now());
+        if (!snap) { clearPendingSessionBanner(); return; }
+        pendingSession = snap;
+        var step = snap.steps[snap.index];
+        $("resumeTitle").textContent =
+          "Previous session found (Round " + step.round + ", Station " + step.station +
+          ", " + formatClock(snap.totalRemainingMs / 1000) + " left)";
+        $("resumeSub").textContent = snap.status === "paused"
+          ? "Paused · " + PHASE_LABEL[step.kind] + " · " +
+            formatClock(Math.ceil(snap.remainingMs / 1000)) +
+            " left in this part. Tap Resume session to continue, or Discard to delete it."
+          : PHASE_LABEL[step.kind] + " · " +
+            formatClock(Math.ceil(snap.remainingMs / 1000)) +
+            " left in this part. Its clock is still running — tap Resume session to go back in, or Discard to delete it.";
+        $("resumeBanner").hidden = false;
+        /* Keep the banner time honest while it sits on setup; it removes
+           itself the moment the saved session's end passes. */
+        if (!pendingTimer) pendingTimer = setInterval(refreshPendingBanner, 500);
+      }
+      function checkSavedSessionOnLaunch() {
+        /* Setup is already the visible view; only offer the saved session. */
+        refreshPendingBanner();
+      }
+      function resumeSavedSession() {
+        /* Recompute at the tap, so phase/time are correct for right now. */
+        var snap = savedSessionSnapshot(Date.now());
+        if (!snap) {
+          clearPendingSessionBanner();
+          notice("That previous session has finished.");
           return;
         }
-        config = cfg;
+        /* Audio first, synchronously inside this tap (iOS unlock), exactly
+           like Start — the Resume tap is the gesture that allows sound. */
+        audio.startKeepAlive();
+        config = snap.config;
         syncFieldInputs();
-        steps = savedSteps;
-        index = saved.index;
-        endsAt = saved.endsAt;
-        var restoredStatus = saved.status;
-        var now = Date.now();
-        if (restoredStatus === "running") {
-          while (endsAt <= now) {
-            var next = steps[index + 1];
-            if (!next) { restoredStatus = "done"; break; }
-            index++;
-            endsAt += next.durationMs;
-          }
-        }
-        halfwayDone = saved.halfway === true;
-        if (restoredStatus === "running") {
-          remainingMs = Math.max(0, endsAt - now);
-          var step = steps[index];
-          if (step && step.kind === "work" && remainingMs <= step.durationMs / 2) halfwayDone = true;
-        } else if (restoredStatus === "paused") {
-          remainingMs = Math.max(0, saved.remainingMs);
-        } else {
-          remainingMs = 0;
-        }
-        status = restoredStatus;
-        var cur = steps[index];
-        announcements = [restoredStatus === "done"
-          ? (config.language === "nl" ? NL_CLIP_TEXT.finished : "Workout finished! Well done!")
-          : (cur ? currentPhaseAnnouncement(cur, config).text : "")];
+        steps = snap.steps;
+        index = snap.index;
+        remainingMs = snap.remainingMs;
+        endsAt = snap.status === "paused" ? Date.now() + remainingMs : snap.endsAt;
+        halfwayDone = snap.halfway;
+        lastBeepSec = null;
+        status = "running";
+        soundBlocked = false;
+        clearPendingSessionBanner();
+        announcements = [];
         showView("session");
         renderLog();
-        if (restoredStatus !== "done") {
-          setWakeLockWanted(config.keepScreenOn);
-          if (config.musicOn) {
-            /* Music cannot autoplay after a reload; the tap-to-enable
-               button (or Resume) starts it. */
-            music.wanted = true;
-            if (restoredStatus === "running") music.blocked = true;
-            maybeDiscoverMusic();
-          }
-          /* Audio cannot autoplay after a reload; the tap-to-enable button
-             (or any tap) unlocks it. The voice itself needs a tap too. */
-          audio.keepAlive = true;
-          if (restoredStatus === "running") {
-            startTicking();
-            if (soundNeedsUnlock() || musicNeedsTap()) {
-              soundBlocked = true; renderSession();
-            }
-          }
-        }
+        setWakeLockWanted(config.keepScreenOn);
+        persistSession("running");
+        startTicking();
+        cancelSpeech(true); /* cut any test-voice sample; music stays down */
+        announce(currentPhaseAnnouncement(steps[index], config));
+        startMusic(); /* after the announcement ducked it, like Start */
+        updateBlocked();
+      }
+      function discardSavedSession() {
+        storageRemove(SESSION_KEY);
+        clearPendingSessionBanner();
+        notice("Previous session discarded.");
       }
 
       /* ---------- wiring ---------- */
       function wire() {
         $("startBtn").addEventListener("click", startSession);
+        $("resumeSessionBtn").addEventListener("click", resumeSavedSession);
+        $("discardSessionBtn").addEventListener("click", discardSavedSession);
         $("againBtn").addEventListener("click", startSession);
         $("settingsBtn").addEventListener("click", stopSession);
         $("pauseBtn").addEventListener("click", function () {
@@ -2662,6 +2772,9 @@
            the wake lock iOS dropped while hidden, retry audio. */
         function onReturn() {
           if (document.visibilityState !== "visible") return;
+          /* Still-open app: a live session catches up by wall clock. On
+             setup, only the banner time is refreshed (or it expires). */
+          if (view === "setup" && pendingSession) refreshPendingBanner();
           if (status === "running") syncTimer();
           if (wake.wanted) acquireWakeLock();
           if (status === "running" && audio.keepAlive && !audio.paused) {
@@ -2689,7 +2802,7 @@
       wire();
       renderSetup();
       maybeDiscoverMusic();
-      restoreSession();
+      checkSavedSessionOnLaunch();
     </script>
     <script>
       "use strict";
