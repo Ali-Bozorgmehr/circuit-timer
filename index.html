@@ -125,7 +125,9 @@
 
       .install { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
       .install .title { font-size: 16px; font-weight: 900; }
-      .install ol { margin: 10px 0 0; padding-left: 22px; color: var(--dim); font-size: 15px; line-height: 1.55; }
+      .install ol, .install ul { margin: 10px 0 0; padding-left: 22px; color: var(--dim); font-size: 15px; line-height: 1.55; }
+      .install li { margin-top: 8px; overflow-wrap: anywhere; }
+      .install li strong { color: var(--text); }
       .install p { margin: 10px 0 0; color: var(--dim); font-size: 15px; line-height: 1.55; }
       .install p strong { color: var(--text); }
       .install a { color: var(--accent); font-weight: 800; overflow-wrap: anywhere; }
@@ -388,12 +390,22 @@
 
         <section class="install" aria-label="Install or share this app">
           <div class="title">📲 Install / share this app</div>
-          <p><strong>Install on your phone:</strong></p>
-          <p><strong>iPhone:</strong> open this page in Safari → Share → Add to Home Screen.</p>
-          <p><strong>Android:</strong> open in Chrome → menu (⋮) → Add to Home screen / Install app.</p>
+          <p><strong>Install it — choose your browser:</strong></p>
+          <ul>
+            <li><strong>iPhone — Safari:</strong> open this page in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>. Only Safari can do this on iPhone.</li>
+            <li><strong>iPhone — Chrome or Firefox:</strong> these cannot install the app on iPhone. Copy the link below, open it in <strong>Safari</strong>, then follow the Safari steps above.</li>
+            <li><strong>Android — Chrome:</strong> tap the menu <strong>⋮</strong> → <strong>Add to Home screen</strong> / <strong>Install app</strong> → <strong>Install</strong>.</li>
+            <li><strong>Android — Samsung Internet:</strong> tap the menu <strong>☰</strong> → <strong>Add page to</strong> → <strong>Home screen</strong> → <strong>Add</strong>.</li>
+            <li><strong>Android — Edge:</strong> tap the menu <strong>…</strong> → <strong>Add to phone</strong> / <strong>Add to Home screen</strong> → <strong>Add</strong>.</li>
+            <li><strong>Android — Firefox:</strong> tap the menu <strong>⋮</strong> → <strong>Add to Home screen</strong>. This makes a shortcut icon.</li>
+            <li><strong>Computer — Chrome or Edge:</strong> the timer works in the browser. Bookmark this page, or use the menu → <strong>Save and share</strong> / <strong>More tools</strong> → <strong>Create shortcut</strong> for a desktop icon.</li>
+          </ul>
           <p>
-            Then tap the Circuit Timer by Ali icon on your Home Screen. Your settings
-            save on your own phone.
+            Then tap the Circuit Timer by Ali icon on your Home Screen — it opens
+            full-screen, like a normal app. Your settings and presets save on
+            <strong>your own device and browser</strong>, so each person keeps their
+            own. When the app is updated, you get the new version automatically the
+            next time you open it — nothing to reinstall.
           </p>
           <p>
             <strong>Share:</strong> send this link to anyone:

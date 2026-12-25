@@ -8,19 +8,32 @@ The voice says "Start!", "Halverwege!" (halfway), "Klaar! Volgend station!" and 
 
 **Use it here:** https://ali-bozorgmehr.github.io/circuit-timer/
 
-## Install on your phone
+## Install on your phone — by browser
 
-**iPhone**
-1. Open https://ali-bozorgmehr.github.io/circuit-timer/ in **Safari**
-2. Tap **Share** → scroll down → **Add to Home Screen** → **Add**
-3. Tap the **Circuit Timer** icon on your Home Screen
+Open https://ali-bozorgmehr.github.io/circuit-timer/ in your browser, then:
 
-**Android**
-1. Open https://ali-bozorgmehr.github.io/circuit-timer/ in **Chrome**
-2. Tap the **⋮ menu** → **Add to Home screen** / **Install app**
-3. Tap the **Circuit Timer** icon on your Home Screen
+**iPhone — Safari** (only Safari can install on iPhone)
+1. Tap **Share** → scroll down → **Add to Home Screen** → **Add**
+2. Tap the **Circuit Timer by Ali** icon on your Home Screen
+- Chrome/Firefox on iPhone cannot install apps — open the link in **Safari** instead.
 
-Your settings and presets are saved on your own phone. Updates appear automatically the next time you open the app.
+**Android — Chrome**
+1. Tap the **⋮ menu** → **Add to Home screen** / **Install app**
+2. Tap the **Circuit Timer by Ali** icon on your Home Screen
+
+**Android — Samsung Internet**
+1. Tap the **☰ menu** → **Add page to** → **Home screen**
+
+**Android — Edge**
+1. Tap the **… menu** → **Add to phone** / **Add to Home screen**
+
+**Android — Firefox**
+1. Tap the **⋮ menu** → **Add to Home screen** (shortcut icon)
+
+**Computer — Chrome / Edge**
+- Works directly in the browser. Bookmark it, or use the browser menu → **Save and share** / **More tools** → **Create shortcut** for a desktop icon.
+
+Your settings and presets are saved on your own phone, per browser. Updates appear automatically the next time you open the app.
 
 ## Share it
 
