@@ -91,6 +91,10 @@
       .vol-row label { flex: none; font-size: 14px; font-weight: 800; color: var(--dim); }
       .vol-row input[type="range"] { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
       .vol-row span { flex: none; min-width: 44px; text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .duck-row { margin-top: 14px; }
+      .duck-row .duck-label { display: block; font-size: 14px; font-weight: 800; color: var(--dim); margin-bottom: 8px; }
+      .duck-seg { display: flex; width: 100%; }
+      .duck-seg button { flex: 1; min-height: 52px; padding: 10px 4px; font-size: 15px; }
 
       .preset-row { display: flex; gap: 8px; margin-top: 16px; }
       .preset-row input { min-width: 0; flex: 1; border: 0; border-radius: var(--radius); background: var(--surface); padding: 14px 16px; font-weight: 700; outline: none; }
@@ -208,12 +212,23 @@
             <input id="musicVolume" type="range" min="0" max="100" step="1" value="80" aria-label="Music volume" />
             <span id="musicVolumeVal">80%</span>
           </div>
+          <div class="duck-row">
+            <span class="duck-label" id="duckLabel">Voice over music — while the voice speaks:</span>
+            <div class="seg duck-seg" role="group" aria-labelledby="duckLabel">
+              <button type="button" id="duckPause" aria-pressed="true">⏸ Pause music</button>
+              <button type="button" id="duckVeryLow" aria-pressed="false">Very low</button>
+              <button type="button" id="duckLow" aria-pressed="false">Low</button>
+            </div>
+          </div>
           <p class="note" id="musicStatus" aria-live="polite"></p>
           <p class="note">
             Put MP3 files in a <strong>music</strong> folder next to <strong>index.html</strong>
             in your repository — on GitHub the app finds them automatically, no list to
-            maintain. Tracks play shuffled during training and dip down while the voice
-            speaks, so announcements stay clear. Music streams from your repository, so
+            maintain. Tracks play shuffled during training. So you always hear the
+            voice clearly, the music <strong>pauses while the voice speaks</strong> and
+            continues right after (or pick Very low / Low above). With music on, tap
+            <strong>Test voice</strong> to hear exactly how it sounds. Music streams
+            from your repository, so
             it needs internet the first time each track plays. (On other hosting, add a
             <strong>music/manifest.json</strong> listing the file names.)
           </p>
@@ -329,7 +344,7 @@
         roundRestSec: 120, prepSec: 5,
         language: "nl", voiceOn: true, beepsOn: true,
         keepScreenOn: true, dimDisplay: false,
-        musicOn: false, musicVolume: 0.8
+        musicOn: false, musicVolume: 0.8, voiceOverMusic: "pause"
       };
       var SETTINGS_KEY = "circuit-timer-phone-settings-v1";
       var PRESETS_KEY = "circuit-timer-phone-presets-v1";
@@ -626,6 +641,8 @@
         c.musicVolume = isFinite(Number(c.musicVolume))
           ? Math.min(1, Math.max(0, Number(c.musicVolume)))
           : DEFAULT_CONFIG.musicVolume;
+        c.voiceOverMusic = (c.voiceOverMusic === "verylow" || c.voiceOverMusic === "low")
+          ? c.voiceOverMusic : "pause";
         return c;
       }
       function storageGet(key) {
@@ -955,6 +972,25 @@
         window.speechSynthesis.addEventListener("voiceschanged", proceed);
         setTimeout(proceed, 500);
       }
+      /* Voice clips are quiet next to mastered music (mean about -20 dB),
+         so boost them ~1.6x through a limiter: clearly louder, peaks
+         caught by the compressor instead of clipping. */
+      var voiceChainNode = null, voiceChainCtx = null;
+      function voiceChain(ctx) {
+        if (voiceChainNode && voiceChainCtx === ctx) return voiceChainNode;
+        voiceChainCtx = ctx;
+        var gain = ctx.createGain();
+        gain.gain.value = 1.6;
+        try {
+          var comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -8; comp.knee.value = 6;
+          comp.ratio.value = 12; comp.attack.value = 0.003;
+          comp.release.value = 0.25;
+          gain.connect(comp); comp.connect(ctx.destination);
+        } catch (e) { gain.connect(ctx.destination); }
+        voiceChainNode = gain;
+        return gain;
+      }
       function pumpVoiceQueue() {
         if (voicePlaying) return;
         var item = voiceQueue.shift();
@@ -976,9 +1012,7 @@
           if (ctx.state !== "running") audio.unlock();
           var src = ctx.createBufferSource();
           src.buffer = buffer;
-          var gain = ctx.createGain();
-          gain.gain.value = 1;
-          src.connect(gain); gain.connect(ctx.destination);
+          src.connect(voiceChain(ctx));
           voiceSource = src;
           src.onended = done;
           src.start(0);
@@ -994,7 +1028,7 @@
         if (announcements.length > 40) announcements = announcements.slice(-40);
         renderLog();
         if (view === "session") renderSession();
-        if (!config.voiceOn) return;
+        if (!config.voiceOn) { setMusicDucked(false, true); return; }
         setMusicDucked(true); /* voice always on top of the music */
         ann.items.forEach(function (item) {
           voiceQueue.push({ clip: item.clip, tts: item.tts, text: item.text, lang: config.language });
@@ -1002,8 +1036,10 @@
         });
         pumpVoiceQueue();
       }
-      function cancelSpeech() {
-        setMusicDucked(false);
+      function cancelSpeech(keepDucked) {
+        /* keepDucked: a fresh announcement follows in the same tap, so the
+           music stays down instead of blipping back up between the two. */
+        if (!keepDucked) setMusicDucked(false, true);
         voiceQueue = [];
         voicePlaying = false;
         voiceToken++;
@@ -1094,16 +1130,22 @@
          {"tracks": [...]}). Tracks stream from the same site, so internet
          is needed the first time each plays; the browser may cache them.
          Playback is shuffled, pauses with the timer, fades out at the end,
-         and dips to ~20% while a voice announcement plays. If no tracks
-         are found the timer simply runs without music. */
+         and gets out of the voice's way while an announcement plays:
+         by default the music element itself pauses (the only duck iPhone
+         Safari cannot ignore — it disregards element.volume, and a Web
+         Audio gain path is not guaranteed there), or it dips to 5% / 20%
+         of the set volume. If no tracks are found the timer simply runs
+         without music. */
       var MUSIC_CACHE_KEY = "circuit-timer-phone-music-v1";
       var AUDIO_EXT = /\.(mp3|m4a|ogg|oga|wav)$/i;
       var music = {
         tracks: [], queue: [], current: null, el: null,
-        gainNode: null, routed: false, routeDecided: false,
+        gainNode: null, routed: false,
         status: "idle", /* idle | loading | ready | empty | error */
         statusText: "", source: "",
         wanted: false, blocked: false, ducked: false,
+        pausedForVoice: false, preview: false,
+        duckPauseTimer: null, unduckTimer: null, previewStopTimer: null,
         level: 0, rampTimer: null, fadeOutTimer: null,
         consecutiveErrors: 0, discovering: null
       };
@@ -1332,12 +1374,13 @@
         return el;
       }
       function routeMusicThroughWebAudio(track) {
-        if (music.routeDecided) return;
-        music.routeDecided = true;
+        if (music.routed) return;
         /* iPhone Safari ignores element.volume, so volume + ducking need a
            Web Audio gain node. That only works for same-origin tracks —
-           the normal GitHub Pages setup. Cross-origin files play plain
-           and duck via element.volume where the browser allows it. */
+           the normal GitHub Pages setup. Called after the track src is set
+           and retried on every track until it succeeds; if it never does,
+           the voice duck falls back to pausing the element, which no
+           browser can ignore. */
         try {
           var absolute = new URL(track.url, window.location.href);
           if (absolute.origin !== window.location.origin) return;
@@ -1349,6 +1392,7 @@
           source.connect(music.gainNode);
           music.gainNode.connect(ctx.destination);
           music.routed = true;
+          applyMusicLevel();
         } catch (e) { music.routed = false; music.gainNode = null; }
       }
       function applyMusicLevel() {
@@ -1359,32 +1403,148 @@
           catch (e) { /* iOS: hardware volume only */ }
         }
       }
+      function duckFactor() {
+        if (config.voiceOverMusic === "verylow") return 0.05;
+        if (config.voiceOverMusic === "low") return 0.2;
+        return 0; /* pause */
+      }
+      /* Pause the element itself when the mode says so — or whenever the
+         gain path is not in the chain, because then a volume dip may not
+         exist at all on iPhone (element.volume is ignored there). */
+      function duckPausesMusic() {
+        return config.voiceOverMusic === "pause" || !music.routed;
+      }
       function musicTargetLevel() {
-        return config.musicVolume * (music.ducked ? 0.2 : 1);
+        if (!music.ducked) return config.musicVolume;
+        return duckPausesMusic() ? 0 : config.musicVolume * duckFactor();
       }
       function cancelMusicRamps() {
         if (music.rampTimer) { clearInterval(music.rampTimer); music.rampTimer = null; }
         if (music.fadeOutTimer) { clearTimeout(music.fadeOutTimer); music.fadeOutTimer = null; }
       }
-      function rampMusicLevel(target, durationMs) {
+      function rampMusicLevel(target, durationMs, onDone) {
         if (music.rampTimer) { clearInterval(music.rampTimer); music.rampTimer = null; }
         var from = music.level, started = Date.now();
         if (durationMs <= 0 || Math.abs(target - from) < 0.001) {
-          music.level = target; applyMusicLevel(); return;
+          music.level = target; applyMusicLevel();
+          if (onDone) onDone();
+          return;
         }
         music.rampTimer = setInterval(function () {
           var t = Math.min(1, (Date.now() - started) / durationMs);
           music.level = from + (target - from) * t;
           applyMusicLevel();
-          if (t >= 1) { clearInterval(music.rampTimer); music.rampTimer = null; }
-        }, 30);
+          if (t >= 1) {
+            clearInterval(music.rampTimer); music.rampTimer = null;
+            if (onDone) onDone();
+          }
+        }, 15);
       }
-      function setMusicDucked(ducked) {
-        if (music.ducked === ducked) return;
-        music.ducked = ducked;
-        if (!music.wanted) return; /* never fight the finish fade-out */
-        if (music.el && !music.el.paused) {
-          rampMusicLevel(musicTargetLevel(), ducked ? 150 : 350);
+      function clearDuckTimers() {
+        if (music.duckPauseTimer) { clearTimeout(music.duckPauseTimer); music.duckPauseTimer = null; }
+        if (music.unduckTimer) { clearTimeout(music.unduckTimer); music.unduckTimer = null; }
+      }
+      function schedulePreviewStop() {
+        if (!music.preview) return;
+        if (music.previewStopTimer) clearTimeout(music.previewStopTimer);
+        music.previewStopTimer = setTimeout(function () {
+          music.previewStopTimer = null;
+          if (music.preview && status !== "running") {
+            music.preview = false;
+            stopMusic(false);
+            renderMusicStatus();
+          }
+        }, 4000);
+      }
+      /* Voice on top, decisively: fade down in ~80 ms, then (pause mode,
+         or no gain path) pause the element so the announcement plays in
+         silence. Consecutive clips keep it down — the queue only unducks
+         when empty, and even then after a 250 ms hold so back-to-back
+         announcements don't pump the music. Restore fades up over 400 ms. */
+      function setMusicDucked(ducked, immediate) {
+        if (ducked) {
+          if (music.unduckTimer) { clearTimeout(music.unduckTimer); music.unduckTimer = null; }
+          if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
+          if (music.ducked) return; /* already down: stay down, no pumping */
+          music.ducked = true;
+          if (!music.wanted) return; /* never fight the finish fade-out */
+          if (music.el && !music.el.paused) {
+            rampMusicLevel(musicTargetLevel(), 80);
+            if (duckPausesMusic()) {
+              music.pausedForVoice = true;
+              if (music.duckPauseTimer) clearTimeout(music.duckPauseTimer);
+              music.duckPauseTimer = setTimeout(function () {
+                music.duckPauseTimer = null;
+                if (music.ducked && music.wanted && music.pausedForVoice &&
+                    music.el && !music.el.paused) music.el.pause();
+              }, 90);
+            }
+          } else if (music.el && duckPausesMusic()) {
+            music.pausedForVoice = true; /* held: tryPlayMusicEl won't start it */
+            music.level = 0; applyMusicLevel();
+          } else {
+            music.level = musicTargetLevel(); applyMusicLevel();
+          }
+          return;
+        }
+        if (!music.ducked) return;
+        if (!immediate) {
+          if (music.unduckTimer) return; /* restore already scheduled */
+          music.unduckTimer = setTimeout(function () {
+            music.unduckTimer = null;
+            setMusicDucked(false, true);
+          }, 250);
+          return;
+        }
+        music.ducked = false;
+        clearDuckTimers();
+        var wasPausedForVoice = music.pausedForVoice;
+        music.pausedForVoice = false;
+        if (!music.wanted) return; /* stopped/finished meanwhile */
+        var mayPlay = config.musicOn && (status === "running" || music.preview);
+        if (wasPausedForVoice && music.el && music.el.paused && mayPlay && music.current) {
+          music.level = 0; applyMusicLevel();
+          var played;
+          try { played = music.el.play(); } catch (e) { played = null; }
+          if (played && played.catch) {
+            played.catch(function () {
+              if (music.wanted && status === "running") {
+                music.blocked = true; updateBlocked(); renderSession();
+              }
+            });
+          }
+          rampMusicLevel(musicTargetLevel(), 400);
+        } else if (music.el && !music.el.paused) {
+          rampMusicLevel(musicTargetLevel(), 400);
+        } else {
+          music.level = musicTargetLevel(); applyMusicLevel();
+        }
+        schedulePreviewStop();
+      }
+      /* Mode changed in settings: apply it right away, even mid-announcement. */
+      function applyVoiceOverMusicMode() {
+        if (!music.ducked || !music.wanted) return;
+        if (duckPausesMusic()) {
+          if (music.el && !music.el.paused) {
+            music.pausedForVoice = true;
+            rampMusicLevel(0, 80, function () {
+              if (music.ducked && music.wanted && music.pausedForVoice &&
+                  music.el && !music.el.paused) music.el.pause();
+            });
+          } else {
+            music.pausedForVoice = true;
+            music.level = 0; applyMusicLevel();
+          }
+        } else if (music.pausedForVoice && music.el && music.el.paused &&
+                   config.musicOn && (status === "running" || music.preview) && music.current) {
+          music.pausedForVoice = false;
+          music.level = 0; applyMusicLevel();
+          var played;
+          try { played = music.el.play(); } catch (e) { played = null; }
+          if (played && played.catch) played.catch(function () {});
+          rampMusicLevel(musicTargetLevel(), 200);
+        } else if (music.el && !music.el.paused) {
+          rampMusicLevel(musicTargetLevel(), 200);
         } else {
           music.level = musicTargetLevel(); applyMusicLevel();
         }
@@ -1392,7 +1552,21 @@
       function tryPlayMusicEl() {
         var el = ensureMusicEl();
         cancelMusicRamps();
+        if (music.ducked && duckPausesMusic()) {
+          /* Voice is speaking and music must be silent: hold the track
+             here; the unduck resumes it the moment the voice ends. */
+          music.pausedForVoice = true;
+          music.level = 0; applyMusicLevel();
+          return;
+        }
         music.level = musicTargetLevel(); applyMusicLevel();
+        if (music.routed) {
+          var ctx = audio.ensureCtx();
+          if (ctx && ctx.state !== "running") {
+            try { ctx.resume().catch(function () {}); } catch (e) { /* tap will unlock */ }
+          }
+        }
+        if (music.preview && !voiceActive()) schedulePreviewStop();
         var played;
         try { played = el.play(); } catch (e) { played = null; }
         if (played && played.catch) {
@@ -1409,8 +1583,8 @@
         if (!track) return;
         var el = ensureMusicEl();
         music.current = track;
-        routeMusicThroughWebAudio(track);
         el.src = track.url;
+        routeMusicThroughWebAudio(track);
         tryPlayMusicEl();
         renderSession();
       }
@@ -1424,6 +1598,8 @@
          blocks that later attempt). */
       function startMusic() {
         if (!config.musicOn) return;
+        music.preview = false;
+        if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
         music.wanted = true;
         music.blocked = false;
         var el = ensureMusicEl();
@@ -1462,6 +1638,10 @@
       function stopMusic(fade) {
         music.wanted = false;
         music.blocked = false;
+        music.preview = false;
+        music.pausedForVoice = false;
+        clearDuckTimers();
+        if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
         if (!music.el) return;
         var el = music.el;
         if (el.paused) { music.current = null; return; }
@@ -1494,12 +1674,43 @@
           if (music.wanted && music.tracks.length) playNextTrack();
         });
       }
+      /* Test voice with music on: start the music first so the duck is
+         audible — music plays, drops out for the voice, comes back, then
+         stops by itself a few seconds later. */
+      function startMusicPreview() {
+        if (!config.musicOn) return;
+        if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
+        music.preview = true;
+        music.wanted = true;
+        music.blocked = false;
+        var el = ensureMusicEl();
+        if (music.current && el.src && !el.ended) {
+          if (el.paused && !music.pausedForVoice) tryPlayMusicEl();
+          return;
+        }
+        if (music.tracks.length) { playNextTrack(); return; }
+        discoverMusic().then(function () {
+          if (music.preview && music.wanted && config.musicOn &&
+              status !== "running" && music.tracks.length) playNextTrack();
+        });
+      }
       window.CircuitTimerMusic = {
         parseGithubContents: parseGithubContents,
         parseManifest: parseManifest,
         cleanTrackName: cleanTrackName,
         githubPagesRepo: githubPagesRepo,
-        shuffledCopy: shuffledCopy
+        shuffledCopy: shuffledCopy,
+        getState: function () {
+          return {
+            ducked: music.ducked, pausedForVoice: music.pausedForVoice,
+            wanted: music.wanted, preview: music.preview,
+            routed: music.routed, level: music.level,
+            targetLevel: musicTargetLevel(),
+            mode: config.voiceOverMusic,
+            elPaused: music.el ? music.el.paused : null,
+            gain: music.gainNode ? music.gainNode.gain.value : null
+          };
+        }
       };
 
       /* ---------- setup rendering ---------- */
@@ -1622,6 +1833,9 @@
         setToggle("keepToggle", config.keepScreenOn, "Keep screen on during training");
         setToggle("dimToggle", config.dimDisplay, "Dim display");
         setToggle("musicToggle", config.musicOn, "Play music from music folder");
+        $("duckPause").setAttribute("aria-pressed", config.voiceOverMusic === "pause" ? "true" : "false");
+        $("duckVeryLow").setAttribute("aria-pressed", config.voiceOverMusic === "verylow" ? "true" : "false");
+        $("duckLow").setAttribute("aria-pressed", config.voiceOverMusic === "low" ? "true" : "false");
         var vol = $("musicVolume");
         if (document.activeElement !== vol) {
           vol.value = Math.round(config.musicVolume * 100);
@@ -1832,7 +2046,7 @@
         var next = steps[index + 1];
         if (!next) {
           if (mode !== "silent") {
-            if (manual) cancelSpeech();
+            if (manual) cancelSpeech(true);
             announce(transitionAnnouncement(cur, next, config));
             audio.beep(1175, 350, false); /* suppressed while voice plays */
           }
@@ -1851,7 +2065,7 @@
         }
         /* A manual skip cuts the current announcement so the voice stays
            in sync; normal transitions queue in order, never overlapping. */
-        if (manual) cancelSpeech();
+        if (manual) cancelSpeech(true);
         if (mode === "normal") announce(transitionAnnouncement(cur, next, config));
         else if (mode === "catchup") announce(currentPhaseAnnouncement(next, config));
         index += 1;
@@ -1925,7 +2139,6 @@
         /* Audio first, synchronously inside this tap: iOS only unlocks Web
            Audio (and the silent-switch workaround) from the gesture itself. */
         audio.startKeepAlive();
-        startMusic(); /* same tap: iPhone lets the music element play */
         steps = newSteps;
         index = 0;
         halfwayDone = false;
@@ -1940,7 +2153,7 @@
         setWakeLockWanted(config.keepScreenOn);
         persistSession("running");
         startTicking();
-        cancelSpeech(); /* cut any test-voice sample still playing */
+        cancelSpeech(true); /* cut any test-voice sample; music stays down */
         announce(steps[0].kind === "prep"
           ? (config.language === "nl"
               ? makeAnnouncement([clipItem("get_ready")])
@@ -1948,6 +2161,9 @@
           : (config.language === "nl"
               ? makeAnnouncement([clipItem("start")])
               : makeAnnouncement([ttsItem("Start!")])));
+        /* Music starts after the announcement has ducked it, so the first
+           words are never blasted over; same tap, so iPhone allows play. */
+        startMusic();
         audio.beep(660, 60, true); /* suppressed while voice plays */
         updateBlocked();
       }
@@ -1990,14 +2206,14 @@
         wake.quickReleases = 0;
         if (wake.wanted && !wake.sentinel) acquireWakeLock();
         audio.startKeepAlive().then(function () { updateBlocked(); });
-        resumeMusic(); /* this tap also unlocks blocked music */
         if (config.voiceOn) {
           var step = steps[index];
           if (step && status === "running") {
-            cancelSpeech(); /* drop anything queued while sound was blocked */
+            cancelSpeech(true); /* drop anything queued while sound was blocked */
             announce(currentPhaseAnnouncement(step, config));
           }
         }
+        resumeMusic(); /* this tap also unlocks blocked music (ducked if voice plays) */
         audio.beep(880, 120, true); /* suppressed while voice plays */
       }
 
@@ -2119,6 +2335,15 @@
         $("musicRefreshBtn").addEventListener("click", function () {
           discoverMusic();
         });
+        [["duckPause", "pause"], ["duckVeryLow", "verylow"], ["duckLow", "low"]]
+          .forEach(function (pair) {
+            $(pair[0]).addEventListener("click", function () {
+              config.voiceOverMusic = pair[1];
+              saveSettingsSoon();
+              renderSetup();
+              applyVoiceOverMusicMode();
+            });
+          });
         $("musicVolume").addEventListener("input", function () {
           config.musicVolume = Math.min(1, Math.max(0, Number(this.value) / 100));
           $("musicVolumeVal").textContent = Math.round(config.musicVolume * 100) + "%";
@@ -2146,7 +2371,8 @@
              built-in clips, so this is exactly how training will sound. */
           audio.keepAlive = true;
           audio.unlock();
-          cancelSpeech();
+          cancelSpeech(true);
+          startMusicPreview(); /* music on? hear it drop out for the voice */
           var wasOn = config.voiceOn;
           config.voiceOn = true;
           announce(config.language === "nl"
