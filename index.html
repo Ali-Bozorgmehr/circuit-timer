@@ -118,14 +118,18 @@
       .pill.plain { color: var(--text); }
       .card p.note strong, .group p.note strong { color: var(--text); }
       #musicStatus { font-weight: 700; color: var(--text); }
-      .vol-row { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
-      .vol-row label { flex: none; font-size: 14px; font-weight: 800; color: var(--dim); }
-      .vol-row input[type="range"] { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
-      .vol-row span { flex: none; min-width: 44px; text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
-      .duck-row { margin-top: 24px; }
-      .duck-row .duck-label { display: block; font-size: 14px; font-weight: 800; color: var(--dim); margin-bottom: 8px; }
-      .duck-seg { display: flex; width: 100%; }
-      .duck-seg button { flex: 1; min-height: 58px; padding: 12px 4px; font-size: 15px; }
+      .seg.full button { padding: 14px 6px; }
+      .track-name { margin: 18px 4px 0; font-size: 16px; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
+      .music-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+      .music-actions.two { grid-template-columns: 1fr 1fr; }
+      .music-actions button { min-width: 0; min-height: 58px; border-radius: 999px; background: var(--surface2); padding: 12px 6px; font-size: 15px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+      .music-actions button:disabled { opacity: 0.35; cursor: default; }
+      .music-actions button:disabled:active { transform: none; }
+      #testMusicBtn { background: var(--accent); color: #fff; }
+      .wide-btn { width: 100%; margin-top: 14px; border-radius: 999px; background: var(--surface2); color: var(--text); padding: 14px 22px; min-height: 54px; font-size: 16px; font-weight: 900; }
+      .refresh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+      .refresh-row .note { flex: 1 1 200px; margin-top: 0 !important; }
+      .small-btn { flex: none; border-radius: 999px; background: var(--surface2); color: var(--dim); padding: 10px 16px; min-height: 44px; font-size: 14px; font-weight: 800; }
 
       .preset-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
       .preset-row input { min-width: 180px; flex: 1; min-height: 56px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 14px 16px; font-weight: 700; outline: none; }
@@ -203,11 +207,8 @@
       .blocked-btn { width: 100%; margin-top: 12px; border-radius: var(--radius); background: var(--amber); color: #000; padding: 14px 16px; font-size: 16px; font-weight: 900; }
       .ctl-group { margin-top: 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); padding: 14px; }
       .ctl-label { margin: 0 0 12px 4px; font-size: 14px; font-weight: 900; letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; }
-      .music-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-      .music-track { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px 2px; font-size: 15px; font-weight: 800; }
-      .music-bar button { flex: 1 1 92px; min-width: 0; min-height: 58px; border-radius: 999px; background: var(--surface2); padding: 14px 8px; font-size: 16px; font-weight: 900; white-space: nowrap; }
-      .music-bar button:disabled { opacity: 0.35; cursor: default; }
-      .music-bar button:disabled:active { transform: none; }
+      .ctl-group .seg.full { margin-top: 0; }
+      .music-track { margin: 16px 4px 0; min-width: 0; font-size: 15px; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
       .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .controls.two { grid-template-columns: 1fr 1fr; }
       .controls button { border-radius: var(--radius); background: var(--surface2); padding: 16px 6px; min-height: 60px; font-size: 16px; font-weight: 900; }
@@ -281,59 +282,53 @@
           <p class="notice" id="notice" role="status"></p>
         </section>
 
+        <section class="group" aria-label="Music settings">
+          <div class="group-head">
+            <h2 class="group-title">🎵 Music</h2>
+            <p class="group-sub">Off = no music. Very low or Low = music plays, and drops to very low or low while the voice speaks, so you always hear the voice clearly.</p>
+          </div>
+          <div class="seg full" role="group" aria-label="Music: Off, Very low or Low">
+            <button type="button" id="setupMusicOff" aria-pressed="false">Off</button>
+            <button type="button" id="setupMusicVeryLow" aria-pressed="true">Very low</button>
+            <button type="button" id="setupMusicLow" aria-pressed="false">Low</button>
+          </div>
+          <p class="track-name" id="setupMusicTrack" aria-live="polite">🎵 No track yet — tap Test</p>
+          <div class="music-actions">
+            <button type="button" id="setupMusicPrevBtn" aria-label="Previous track" disabled>⏮ Previous track</button>
+            <button type="button" id="testMusicBtn" aria-label="Test music" aria-pressed="false">▶ Test</button>
+            <button type="button" id="setupMusicNextBtn" aria-label="Next track">Next track ⏭</button>
+          </div>
+          <div class="refresh-row">
+            <p class="note" id="musicStatus" aria-live="polite"></p>
+            <button type="button" class="small-btn" id="musicRefreshBtn">↻ Refresh track list</button>
+          </div>
+          <p class="note">
+            Put MP3 files in a <strong>music</strong> folder next to <strong>index.html</strong>
+            in your repository — on GitHub the app finds them automatically, no list to
+            maintain. Tracks play shuffled during training. Tap <strong>Test</strong> to
+            hear the music here first; tap it again to stop. Music streams from your
+            repository, so it needs internet the first time each track plays. (On other
+            hosting, add a <strong>music/manifest.json</strong> listing the file names.)
+          </p>
+        </section>
+
         <section class="group" aria-label="Voice settings">
           <div class="group-head">
             <h2 class="group-title">🔊 Voice</h2>
             <p class="group-sub">Spoken announcements and countdown beeps.</p>
           </div>
-          <span class="sub-label" id="langLabel">Announcement language</span>
+          <div class="seg full" role="group" aria-label="Voice: On or Off">
+            <button type="button" id="setupVoiceOn" aria-pressed="true">On</button>
+            <button type="button" id="setupVoiceOff" aria-pressed="false">Off</button>
+          </div>
+          <button type="button" class="wide-btn" id="testVoiceBtn">🔊 Test</button>
+          <span class="sub-label" id="langLabel">Language</span>
           <div class="seg full" role="group" aria-labelledby="langLabel">
             <button type="button" id="langNl" aria-pressed="true">Nederlands</button>
             <button type="button" id="langEn" aria-pressed="false">English</button>
           </div>
-          <div class="btn-row">
-            <button type="button" class="pill" id="voiceToggle" aria-pressed="true">Voice: On</button>
-            <button type="button" class="pill" id="beepsToggle" aria-pressed="true">Countdown beeps: On</button>
-            <button type="button" class="pill plain" id="testVoiceBtn">🔊 Test voice</button>
-          </div>
           <p class="warn" id="voiceWarn" hidden></p>
           <p class="note" id="voiceNote"></p>
-        </section>
-
-        <section class="group" aria-label="Music settings">
-          <div class="group-head">
-            <h2 class="group-title">🎵 Music</h2>
-            <p class="group-sub">Music from your music folder, and how it behaves while the voice speaks.</p>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="pill" id="musicToggle" aria-pressed="false">Play music from music folder: Off</button>
-            <button type="button" class="pill plain" id="musicRefreshBtn">↻ Refresh track list</button>
-          </div>
-          <div class="vol-row">
-            <label for="musicVolume">Music volume</label>
-            <input id="musicVolume" type="range" min="0" max="100" step="1" value="80" aria-label="Music volume" />
-            <span id="musicVolumeVal">80%</span>
-          </div>
-          <div class="duck-row">
-            <span class="duck-label" id="duckLabel">Voice over music — while the voice speaks:</span>
-            <div class="seg duck-seg" role="group" aria-labelledby="duckLabel">
-              <button type="button" id="duckPause" aria-pressed="true">⏸ Pause music</button>
-              <button type="button" id="duckVeryLow" aria-pressed="false">Very low</button>
-              <button type="button" id="duckLow" aria-pressed="false">Low</button>
-            </div>
-          </div>
-          <p class="note" id="musicStatus" aria-live="polite"></p>
-          <p class="note">
-            Put MP3 files in a <strong>music</strong> folder next to <strong>index.html</strong>
-            in your repository — on GitHub the app finds them automatically, no list to
-            maintain. Tracks play shuffled during training. So you always hear the
-            voice clearly, the music <strong>pauses while the voice speaks</strong> and
-            continues right after (or pick Very low / Low above). With music on, tap
-            <strong>Test voice</strong> to hear exactly how it sounds. Music streams
-            from your repository, so
-            it needs internet the first time each track plays. (On other hosting, add a
-            <strong>music/manifest.json</strong> listing the file names.)
-          </p>
         </section>
 
         <section class="group" aria-label="Screen settings">
@@ -388,22 +383,23 @@
             <li><strong>Preset name box + Save preset</strong> — type a name, then tap Save preset to keep these settings for later.</li>
           </ul>
 
-          <h3>Setup screen — voice</h3>
-          <ul>
-            <li><strong>Nederlands / English</strong> — choose the language of the spoken announcements.</li>
-            <li><strong>Voice: On / Off</strong> — turns the spoken announcements on or off.</li>
-            <li><strong>Countdown beeps: On / Off</strong> — turns the beeps in the last seconds before a change on or off.</li>
-            <li><strong>🔊 Test voice</strong> — plays a short example, so you can hear the voice (and the music under it) before you start.</li>
-          </ul>
-
           <h3>Setup screen — music</h3>
           <ul>
-            <li><strong>Play music from music folder: On / Off</strong> — turns music during training on or off. Tracks play in random order.</li>
+            <li><strong>Off</strong> — no music during training.</li>
+            <li><strong>Very low</strong> — music plays during training, and while the voice speaks it drops to very low (5%), so the voice is clearest. This is the starting choice.</li>
+            <li><strong>Low</strong> — music plays during training, and while the voice speaks it drops to low (20%), a little louder than Very low.</li>
+            <li><strong>Track name</strong> — the track playing now, or the last track. Before the first track it says “No track yet — tap Test”.</li>
+            <li><strong>⏮ Previous track / Next track ⏭</strong> — change the preview track here on the setup screen. Previous is grey when there is no earlier track yet.</li>
+            <li><strong>▶ Test / ⏹ Stop test</strong> — plays the music here so you can hear it before you start; tap again to stop. If music is Off, Test switches it to Very low and plays.</li>
             <li><strong>↻ Refresh track list</strong> — looks again for music files, for example after you add new tracks.</li>
-            <li><strong>Music volume slider</strong> — slide left for quieter music, right for louder music.</li>
-            <li><strong>⏸ Pause music</strong> — while the voice speaks, the music stops completely, then continues. Best to hear the voice.</li>
-            <li><strong>Very low</strong> — while the voice speaks, the music plays very quietly under the voice.</li>
-            <li><strong>Low</strong> — while the voice speaks, the music plays quietly under the voice, a little louder than Very low.</li>
+          </ul>
+
+          <h3>Setup screen — voice</h3>
+          <ul>
+            <li><strong>On</strong> — spoken announcements and countdown beeps are on.</li>
+            <li><strong>Off</strong> — spoken announcements and countdown beeps are off.</li>
+            <li><strong>🔊 Test</strong> — plays a short example, so you can hear the voice (and the music under it) before you start.</li>
+            <li><strong>Language: Nederlands / English</strong> — choose the language of the spoken announcements.</li>
           </ul>
 
           <h3>Setup screen — screen, sharing and start</h3>
@@ -425,17 +421,18 @@
 
           <h3>During training</h3>
           <ul>
-            <li><strong>Blue round-rest banner</strong> — when a round finishes, the voice says the round is finished and how long the rest is (for example “Eerste ronde klaar! Twee minuten rust”), the music pauses while the voice speaks, and a blue banner shows the exact seconds, for example “Eerste ronde klaar! 120 seconden rust”.</li>
+            <li><strong>Blue round-rest banner</strong> — when a round finishes, the voice says the round is finished and how long the rest is (for example “Eerste ronde klaar! Twee minuten rust”), the music drops to Very low or Low while the voice speaks, and a blue banner shows the exact seconds, for example “Eerste ronde klaar! 120 seconden rust”.</li>
             <li><strong>❚❚ Pause</strong> — stops the timer for a moment. The button then changes to Resume.</li>
             <li><strong>▶ Resume</strong> — continues the training where you paused it.</li>
             <li><strong>Skip ⏭</strong> — ends this part now and goes to the next part (for example from work to rest).</li>
             <li><strong>■ Stop</strong> — ends the training, deletes the saved session and goes back to the setup screen. Next time you open the app, no old session is waiting.</li>
             <li><strong>↻ Restart</strong> — starts the same training again from the beginning.</li>
-            <li><strong>🔊 Voice on / 🔇 Voice off</strong> — turns the spoken announcements on or off during training.</li>
+            <li><strong>🎵 Music: Off / Very low / Low</strong> — changes the music right away during training. Off stops the music; Very low or Low starts or continues it, dropping to very low (5%) or low (20%) while the voice speaks.</li>
+            <li><strong>Track name</strong> — the music track playing now, or the last track when music is Off.</li>
+            <li><strong>⏮ Previous track</strong> — plays the music track before this one. It is grey when music is Off or there is no earlier track yet.</li>
+            <li><strong>Next track ⏭</strong> — plays the next music track. It is grey when music is Off.</li>
+            <li><strong>🔊 Voice: On / Off</strong> — turns the spoken announcements and countdown beeps on or off during training.</li>
             <li><strong>🌙 Dim / ☀ Bright</strong> — makes the screen very dark, or back to normal brightness.</li>
-            <li><strong>⏮ Previous</strong> — plays the music track before this one. It is grey when there is no earlier track yet.</li>
-            <li><strong>Next ⏭</strong> — plays the next music track.</li>
-            <li><strong>Music: On / Off</strong> — turns the music on or off during training. To change the volume, stop and use the Music volume slider on the setup screen.</li>
             <li><strong>🔇 Sound is blocked — tap to enable sound</strong> — only shows if your phone blocks the sound. Tap it once to allow voice and music.</li>
           </ul>
 
@@ -491,7 +488,7 @@
             <strong>Circuit Timer by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 25 Dec 2026 · Round-rest, QR + Resume fix</span></p>
+          <p class="version-label"><span>Version 25 Dec 2026 · Music/Voice controls</span></p>
         </footer>
       </main>
     </div>
@@ -535,20 +532,31 @@
             </div>
           </section>
 
-          <section class="ctl-group" id="musicGroup" aria-label="Music controls" hidden>
+          <section class="ctl-group" id="musicGroup" aria-label="Music controls">
             <p class="ctl-label">🎵 Music</p>
-            <div class="music-bar" id="musicBar">
-              <span class="music-track" id="musicTrack"></span>
-              <button type="button" id="musicPrevBtn" aria-label="Previous music track" disabled>⏮ Previous</button>
-              <button type="button" id="musicNextBtn" aria-label="Next music track">Next ⏭</button>
-              <button type="button" id="musicOffBtn" aria-label="Turn music on or off">Music: On</button>
+            <div class="seg full" role="group" aria-label="Music: Off, Very low or Low">
+              <button type="button" id="sessionMusicOff" aria-pressed="false">Off</button>
+              <button type="button" id="sessionMusicVeryLow" aria-pressed="true">Very low</button>
+              <button type="button" id="sessionMusicLow" aria-pressed="false">Low</button>
+            </div>
+            <p class="music-track" id="musicTrack" aria-live="polite"></p>
+            <div class="music-actions two">
+              <button type="button" id="musicPrevBtn" aria-label="Previous track" disabled>⏮ Previous track</button>
+              <button type="button" id="musicNextBtn" aria-label="Next track">Next track ⏭</button>
             </div>
           </section>
 
-          <section class="ctl-group" aria-label="Voice and screen controls">
-            <p class="ctl-label">🔊 Voice &amp; screen</p>
+          <section class="ctl-group" aria-label="Voice controls">
+            <p class="ctl-label">🔊 Voice</p>
+            <div class="seg full" role="group" aria-label="Voice: On or Off">
+              <button type="button" id="sessionVoiceOn" aria-pressed="true">On</button>
+              <button type="button" id="sessionVoiceOff" aria-pressed="false">Off</button>
+            </div>
+          </section>
+
+          <section class="ctl-group" aria-label="Screen controls">
+            <p class="ctl-label">📱 Screen</p>
             <div class="controls two">
-              <button type="button" class="toggle" id="voiceBtn" aria-pressed="true">🔊 Voice</button>
               <button type="button" class="toggle" id="dimBtn" aria-pressed="false">🌙 Dim</button>
             </div>
           </section>
@@ -584,7 +592,12 @@
         roundRestSec: 120, prepSec: 5,
         language: "nl", voiceOn: true, beepsOn: true,
         keepScreenOn: true, dimDisplay: false,
-        musicOn: false, musicVolume: 0.8, voiceOverMusic: "pause"
+        /* Music mode is the one setting: "off" = no music, "verylow" /
+           "low" = music plays and drops to 5% / 20% while the voice
+           speaks. Very low is the default so the voice stays clearest.
+           musicOn / voiceOverMusic are kept in sync for the player. */
+        musicMode: "verylow", musicOn: true, musicVolume: 0.8,
+        voiceOverMusic: "verylow"
       };
       var SETTINGS_KEY = "circuit-timer-phone-settings-v1";
       var PRESETS_KEY = "circuit-timer-phone-presets-v1";
@@ -660,7 +673,8 @@
         return preset.stations === cfg.stations && preset.workSec === cfg.workSec &&
           preset.restSec === cfg.restSec && preset.rounds === cfg.rounds &&
           preset.roundRestSec === cfg.roundRestSec && preset.prepSec === cfg.prepSec &&
-          preset.language === cfg.language && preset.musicOn === cfg.musicOn;
+          preset.language === cfg.language && preset.musicMode === cfg.musicMode &&
+          preset.voiceOn === cfg.voiceOn;
       }
       function formatClock(totalSec) {
         var sec = Math.max(0, Math.round(totalSec));
@@ -885,7 +899,8 @@
         return Math.min(max, Math.max(min, Math.round(v)));
       }
       function sanitizeConfig(raw) {
-        var c = Object.assign({}, DEFAULT_CONFIG, raw || {});
+        var rawObj = raw || {};
+        var c = Object.assign({}, DEFAULT_CONFIG, rawObj);
         c.stations = clampNum(c.stations, 1, 50, DEFAULT_CONFIG.stations);
         c.rounds = clampNum(c.rounds, 1, 50, DEFAULT_CONFIG.rounds);
         c.workSec = clampNum(c.workSec, 1, 3600, DEFAULT_CONFIG.workSec);
@@ -894,15 +909,26 @@
         c.prepSec = clampNum(c.prepSec, 0, 600, DEFAULT_CONFIG.prepSec);
         c.language = c.language === "en" ? "en" : "nl";
         c.voiceOn = c.voiceOn !== false;
-        c.beepsOn = c.beepsOn !== false;
+        c.beepsOn = c.voiceOn; /* beeps follow Voice On/Off */
         c.keepScreenOn = c.keepScreenOn !== false;
         c.dimDisplay = c.dimDisplay === true;
-        c.musicOn = c.musicOn === true;
+        /* Music mode migration: an old saved Pause-music choice becomes
+           Very low (voice clearest); old music-off stays Off; a brand-new
+           install gets the Very low default. */
+        if (["off", "verylow", "low"].indexOf(rawObj.musicMode) >= 0) {
+          c.musicMode = rawObj.musicMode;
+        } else if (rawObj.musicOn === true) {
+          c.musicMode = rawObj.voiceOverMusic === "low" ? "low" : "verylow";
+        } else if (rawObj.musicOn === false) {
+          c.musicMode = "off";
+        } else {
+          c.musicMode = DEFAULT_CONFIG.musicMode;
+        }
+        c.musicOn = c.musicMode !== "off";
+        c.voiceOverMusic = c.musicMode === "low" ? "low" : "verylow";
         c.musicVolume = isFinite(Number(c.musicVolume))
           ? Math.min(1, Math.max(0, Number(c.musicVolume)))
           : DEFAULT_CONFIG.musicVolume;
-        c.voiceOverMusic = (c.voiceOverMusic === "verylow" || c.voiceOverMusic === "low")
-          ? c.voiceOverMusic : "pause";
         return c;
       }
       function storageGet(key) {
@@ -945,7 +971,8 @@
             return {
               id: p.id, name: String(p.name), stations: c.stations, workSec: c.workSec,
               restSec: c.restSec, rounds: c.rounds, roundRestSec: c.roundRestSec,
-              prepSec: c.prepSec, language: c.language, musicOn: c.musicOn
+              prepSec: c.prepSec, language: c.language, musicMode: c.musicMode,
+              voiceOn: c.voiceOn
             };
           });
         }
@@ -1083,7 +1110,7 @@
         },
         beep: function (freq, durMs, fromGesture) {
           /* Voice first: a beep never talks over an announcement. */
-          if (!config.beepsOn || this.paused || voiceActive()) return;
+          if (!config.voiceOn || this.paused || voiceActive()) return;
           var ctx = this.ensureCtx();
           if (!ctx) return;
           if (ctx.state !== "running") {
@@ -1105,7 +1132,8 @@
       /* The built-in Dutch clips play through Web Audio like the beeps, so
          a blocked audio session silences them too — warn for either. */
       function soundNeedsUnlock() {
-        return config.beepsOn || (config.voiceOn && config.language === "nl");
+        /* Beeps follow Voice On, and Dutch clips play through Web Audio. */
+        return config.voiceOn;
       }
       function musicNeedsTap() {
         return !!(typeof music !== "undefined" && music && config.musicOn && music.wanted && music.blocked);
@@ -1394,10 +1422,10 @@
          is needed the first time each plays; the browser may cache them.
          Playback is shuffled, pauses with the timer, fades out at the end,
          and gets out of the voice's way while an announcement plays:
-         by default the music element itself pauses (the only duck iPhone
-         Safari cannot ignore — it disregards element.volume, and a Web
-         Audio gain path is not guaranteed there), or it dips to 5% / 20%
-         of the set volume. If no tracks are found the timer simply runs
+         it dips to 5% (Very low) / 20% (Low) of the set volume, or —
+         when the Web Audio gain path is unavailable, which iPhone Safari
+         can cause by disregarding element.volume — the element pauses
+         briefly instead. If no tracks are found the timer simply runs
          without music. */
       var MUSIC_CACHE_KEY = "circuit-timer-phone-music-v1";
       var AUDIO_EXT = /\.(mp3|m4a|ogg|oga|wav)$/i;
@@ -1408,7 +1436,7 @@
         status: "idle", /* idle | loading | ready | empty | error */
         statusText: "", source: "",
         wanted: false, blocked: false, ducked: false,
-        pausedForVoice: false, preview: false,
+        pausedForVoice: false, preview: false, previewManual: false,
         duckPauseTimer: null, unduckTimer: null, previewStopTimer: null,
         level: 0, rampTimer: null, fadeOutTimer: null,
         consecutiveErrors: 0, discovering: null
@@ -1501,14 +1529,29 @@
         }
         if (music.statusText) return music.statusText;
         if (!config.musicOn) {
-          return "Off — turn it on to play tracks from your music folder during training.";
+          return "Off — choose Very low or Low, or tap Test to hear the music.";
         }
         return "No music folder found yet — add MP3 files to a music folder next to index.html, then tap Refresh. The timer works without music.";
       }
       function renderMusicStatus() {
         var el = $("musicStatus");
         if (el) el.textContent = musicStatusLine();
-        if (view === "session") renderSession();
+        if (view === "setup") renderSetup(); else renderSession();
+      }
+      /* Track name shown on both pages: current track, else last track,
+         else what to do next. */
+      function musicTrackText(onSetup) {
+        if (music.current) return "🎵 " + music.current.title;
+        if (music.status === "loading") return "🎵 Looking for tracks…";
+        if (music.tracks.length) {
+          return onSetup ? "🎵 No track yet — tap Test"
+            : "🎵 " + music.tracks.length +
+              (music.tracks.length === 1 ? " track" : " tracks") + " ready";
+        }
+        if (music.status === "empty" || music.status === "error") {
+          return "🎵 No tracks found — timer runs without music";
+        }
+        return onSetup ? "🎵 No track yet — tap Test" : "🎵 Music off";
       }
       function musicCacheKey() {
         return (window.location.hostname || "") + (window.location.pathname || "");
@@ -1633,7 +1676,7 @@
           music.blocked = false;
           music.consecutiveErrors = 0;
           updateBlocked();
-          renderSession();
+          if (view === "setup") renderSetup(); else renderSession();
         });
         document.body.appendChild(el);
         music.el = el;
@@ -1670,15 +1713,13 @@
         }
       }
       function duckFactor() {
-        if (config.voiceOverMusic === "verylow") return 0.05;
-        if (config.voiceOverMusic === "low") return 0.2;
-        return 0; /* pause */
+        return config.musicMode === "low" ? 0.2 : 0.05; /* Low 20%, Very low 5% */
       }
-      /* Pause the element itself when the mode says so — or whenever the
-         gain path is not in the chain, because then a volume dip may not
-         exist at all on iPhone (element.volume is ignored there). */
+      /* Pause the element itself whenever the gain path is not in the
+         chain, because then a volume dip may not exist at all on iPhone
+         (element.volume is ignored there) and the voice must stay clear. */
       function duckPausesMusic() {
-        return config.voiceOverMusic === "pause" || !music.routed;
+        return !music.routed;
       }
       function musicTargetLevel() {
         if (!music.ducked) return config.musicVolume;
@@ -1711,11 +1752,11 @@
         if (music.unduckTimer) { clearTimeout(music.unduckTimer); music.unduckTimer = null; }
       }
       function schedulePreviewStop() {
-        if (!music.preview) return;
+        if (!music.preview || music.previewManual) return; /* Test preview runs until tapped off */
         if (music.previewStopTimer) clearTimeout(music.previewStopTimer);
         music.previewStopTimer = setTimeout(function () {
           music.previewStopTimer = null;
-          if (music.preview && status !== "running") {
+          if (music.preview && !music.previewManual && status !== "running") {
             music.preview = false;
             stopMusic(false);
             renderMusicStatus();
@@ -1859,12 +1900,11 @@
           music.pausedForVoice = music.ducked && duckPausesMusic();
           music.level = musicTargetLevel(); applyMusicLevel();
         } else {
-          /* tryPlayMusicEl respects the voice duck: pause mode holds the
-             new track silent until the voice ends, very-low/low start it
-             at the ducked level. */
+          /* tryPlayMusicEl respects the voice duck: the new track starts
+             at the Very low / Low level while the voice speaks. */
           tryPlayMusicEl();
         }
-        renderSession();
+        if (view === "setup") renderSetup(); else renderSession();
       }
       function playNextTrack(stayPaused) {
         /* Gone back with Previous? Next first walks forward through the
@@ -1889,16 +1929,21 @@
         playMusicTrack(track, stayPaused);
       }
       function hasPreviousTrack() {
-        return !!(config.musicOn && music.current && music.historyIndex > 0);
+        return !!(music.current && music.historyIndex > 0);
       }
       function previousMusicTrack() {
         if (!hasPreviousTrack()) return;
+        if (view === "setup") {
+          /* Setup Previous previews: from Off it switches to Very low. */
+          if (config.musicMode === "off") setMusicMode("verylow");
+          music.preview = true; music.previewManual = true;
+        } else if (!config.musicOn) return;
         music.wanted = true;
         music.blocked = false;
         audio.unlock(); /* keep the Web Audio gain path audible */
         music.historyIndex--;
         playMusicTrack(music.history[music.historyIndex],
-          status === "paused");
+          view === "session" && status === "paused");
       }
       /* Called synchronously inside the Start tap, so iPhone allows the
          music element to play. If tracks are not known yet, discovery runs
@@ -1906,7 +1951,7 @@
          blocks that later attempt). */
       function startMusic() {
         if (!config.musicOn) return;
-        music.preview = false;
+        music.preview = false; music.previewManual = false;
         if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
         music.wanted = true;
         music.blocked = false;
@@ -1946,17 +1991,18 @@
       function stopMusic(fade) {
         music.wanted = false;
         music.blocked = false;
-        music.preview = false;
+        music.preview = false; music.previewManual = false;
         music.pausedForVoice = false;
         clearDuckTimers();
         if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
         if (!music.el) return;
         var el = music.el;
-        if (el.paused) { music.current = null; return; }
+        /* music.current is kept: it is the last track, shown by name on
+           both pages, and switching music back on resumes it. */
+        if (el.paused) return;
         if (!fade) {
           cancelMusicRamps();
           el.pause();
-          music.current = null;
           music.level = musicTargetLevel(); applyMusicLevel();
           return;
         }
@@ -1966,42 +2012,116 @@
           music.fadeOutTimer = null;
           if (!music.wanted) {
             el.pause();
-            music.current = null;
             music.level = musicTargetLevel(); applyMusicLevel();
-            renderSession();
+            if (view === "setup") renderSetup(); else renderSession();
           }
         }, 650);
       }
       function nextMusicTrack() {
-        if (!config.musicOn) return;
+        if (view === "setup") {
+          /* Setup Next previews: from Off it switches to Very low. */
+          if (config.musicMode === "off") setMusicMode("verylow");
+          music.preview = true; music.previewManual = true;
+        } else if (!config.musicOn) return;
         music.wanted = true;
         music.blocked = false;
         audio.unlock(); /* keep the Web Audio gain path audible */
-        var stayPaused = status === "paused";
+        var stayPaused = view === "session" && status === "paused";
         if (music.tracks.length) { playNextTrack(stayPaused); return; }
         discoverMusic().then(function () {
           if (music.wanted && music.tracks.length) playNextTrack(stayPaused);
+          else if (view === "setup") renderSetup();
         });
+        if (view === "setup") renderSetup();
       }
-      /* Test voice with music on: start the music first so the duck is
-         audible — music plays, drops out for the voice, comes back, then
-         stops by itself a few seconds later. */
-      function startMusicPreview() {
+      /* Music preview on the setup page. Manual (the Music Test button,
+         Previous/Next) runs until tapped off. The voice Test borrows it
+         non-manually: music plays, drops for the voice, comes back, then
+         stops by itself a few seconds later — unless a manual preview is
+         already running, which it must not stop. */
+      function startMusicPreview(manual) {
         if (!config.musicOn) return;
         if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
         music.preview = true;
+        if (manual) music.previewManual = true;
         music.wanted = true;
         music.blocked = false;
         var el = ensureMusicEl();
         if (music.current && el.src && !el.ended) {
           if (el.paused && !music.pausedForVoice) tryPlayMusicEl();
+          else if (!el.paused) {
+            cancelMusicRamps(); /* e.g. Test tapped during the stop fade-out */
+            rampMusicLevel(musicTargetLevel(), 300);
+          }
+          if (view === "setup") renderSetup();
           return;
         }
         if (music.tracks.length) { playNextTrack(); return; }
         discoverMusic().then(function () {
           if (music.preview && music.wanted && config.musicOn &&
               status !== "running" && music.tracks.length) playNextTrack();
+          else if (view === "setup") renderSetup();
         });
+        if (view === "setup") renderSetup();
+      }
+      function toggleMusicTest() {
+        if (music.previewManual && music.wanted) {
+          stopMusic(false); /* keeps the track name as last track */
+          renderSetup();
+          return;
+        }
+        audio.unlock(); /* iPhone: this tap allows the music to play */
+        if (config.musicMode === "off") setMusicMode("verylow");
+        startMusicPreview(true);
+        renderSetup();
+      }
+      /* The one music setting, changed from either page, effective at
+         once: Off stops the music; Very low / Low starts or continues it
+         (mid-session too) with that duck level while the voice speaks. */
+      function setMusicMode(mode) {
+        if (["off", "verylow", "low"].indexOf(mode) < 0) return;
+        config.musicMode = mode;
+        config.musicOn = mode !== "off";
+        config.voiceOverMusic = mode === "low" ? "low" : "verylow";
+        if (mode === "off") {
+          stopMusic(false);
+        } else {
+          audio.unlock(); /* keep the Web Audio gain path audible */
+          maybeDiscoverMusic();
+          if (view === "session" && status === "running") {
+            music.wanted = true;
+            music.blocked = false;
+            if (music.current && music.el && music.el.src && !music.el.ended) {
+              resumeMusic(); /* same track, new duck level */
+            } else {
+              startMusic();
+            }
+          } else if (view === "session" && status === "paused") {
+            music.wanted = true;
+            if (!music.current && music.tracks.length) {
+              playNextTrack(true); /* load a track, stay silent until Resume */
+            } else if (!music.current) {
+              discoverMusic().then(function () {
+                if (view === "session" && status === "paused" &&
+                    config.musicOn && music.wanted && !music.current &&
+                    music.tracks.length) playNextTrack(true);
+              });
+            }
+          } else if (music.preview && music.wanted) {
+            applyVoiceOverMusicMode(); /* preview: new duck level right away */
+            if (!music.ducked && music.el && !music.el.paused) {
+              rampMusicLevel(musicTargetLevel(), 200);
+            }
+          }
+        }
+        updateBlocked();
+        onConfigChanged(); /* saves + re-renders the visible page */
+      }
+      function setVoiceOn(on) {
+        config.voiceOn = !!on;
+        config.beepsOn = config.voiceOn; /* beeps follow Voice */
+        if (!config.voiceOn) cancelSpeech(); /* also brings the music back up */
+        onConfigChanged();
       }
       window.CircuitTimerMusic = {
         parseGithubContents: parseGithubContents,
@@ -2015,7 +2135,8 @@
             wanted: music.wanted, preview: music.preview,
             routed: music.routed, level: music.level,
             targetLevel: musicTargetLevel(),
-            mode: config.voiceOverMusic,
+            mode: config.musicMode, musicOn: config.musicOn,
+            previewManual: music.previewManual,
             elPaused: music.el ? music.el.paused : null,
             current: music.current ? music.current.title : null,
             history: music.history.map(function (t) { return t.title; }),
@@ -2141,19 +2262,20 @@
         $("presetName").placeholder = "Preset name (blank = “" + ratioLabel(config) + "”)";
         $("langNl").setAttribute("aria-pressed", config.language === "nl" ? "true" : "false");
         $("langEn").setAttribute("aria-pressed", config.language === "en" ? "true" : "false");
-        setToggle("voiceToggle", config.voiceOn, "Voice");
-        setToggle("beepsToggle", config.beepsOn, "Countdown beeps");
+        $("setupVoiceOn").setAttribute("aria-pressed", config.voiceOn ? "true" : "false");
+        $("setupVoiceOff").setAttribute("aria-pressed", config.voiceOn ? "false" : "true");
         setToggle("keepToggle", config.keepScreenOn, "Keep screen on during training");
         setToggle("dimToggle", config.dimDisplay, "Dim display");
-        setToggle("musicToggle", config.musicOn, "Play music from music folder");
-        $("duckPause").setAttribute("aria-pressed", config.voiceOverMusic === "pause" ? "true" : "false");
-        $("duckVeryLow").setAttribute("aria-pressed", config.voiceOverMusic === "verylow" ? "true" : "false");
-        $("duckLow").setAttribute("aria-pressed", config.voiceOverMusic === "low" ? "true" : "false");
-        var vol = $("musicVolume");
-        if (document.activeElement !== vol) {
-          vol.value = Math.round(config.musicVolume * 100);
-        }
-        $("musicVolumeVal").textContent = Math.round(config.musicVolume * 100) + "%";
+        $("setupMusicOff").setAttribute("aria-pressed", config.musicMode === "off" ? "true" : "false");
+        $("setupMusicVeryLow").setAttribute("aria-pressed", config.musicMode === "verylow" ? "true" : "false");
+        $("setupMusicLow").setAttribute("aria-pressed", config.musicMode === "low" ? "true" : "false");
+        $("setupMusicTrack").textContent = musicTrackText(true);
+        $("setupMusicPrevBtn").disabled = !hasPreviousTrack();
+        var previewing = !!(music.previewManual && music.wanted);
+        var testBtn = $("testMusicBtn");
+        testBtn.textContent = previewing ? "⏹ Stop test" : "▶ Test";
+        testBtn.setAttribute("aria-pressed", previewing ? "true" : "false");
+        testBtn.setAttribute("aria-label", previewing ? "Stop music test" : "Test music");
         $("musicStatus").textContent = musicStatusLine();
         renderVoiceWarning();
         renderPresets();
@@ -2167,10 +2289,12 @@
         config.stations = p.stations; config.workSec = p.workSec; config.restSec = p.restSec;
         config.rounds = p.rounds; config.roundRestSec = p.roundRestSec; config.prepSec = p.prepSec;
         config.language = p.language;
-        config.musicOn = p.musicOn === true;
+        config.voiceOn = p.voiceOn !== false;
+        config.beepsOn = config.voiceOn;
+        if (!config.voiceOn) cancelSpeech();
         activePresetId = p.id;
-        syncFieldInputs(); saveSettingsSoon(); renderSetup();
-        maybeDiscoverMusic();
+        syncFieldInputs();
+        setMusicMode(p.musicMode || "off"); /* saves + renders; stops preview if Off */
         notice("Preset “" + presetChipLabel(p) + "” loaded.");
       }
 
@@ -2210,6 +2334,7 @@
             ms.setActionHandler("stop", function () { stopSession(); });
             try {
               ms.setActionHandler("nexttrack", function () { nextMusicTrack(); });
+              ms.setActionHandler("previoustrack", function () { previousMusicTrack(); });
             } catch (e) { /* not supported everywhere */ }
           } else {
             ms.playbackState = "none";
@@ -2320,34 +2445,26 @@
         } else {
           pauseBtn.textContent = "▶ Resume"; pauseBtn.className = "main resume";
         }
-        var voiceBtn = $("voiceBtn");
-        voiceBtn.setAttribute("aria-pressed", config.voiceOn ? "true" : "false");
-        voiceBtn.textContent = config.voiceOn ? "🔊 Voice on" : "🔇 Voice off";
-        voiceBtn.setAttribute("aria-label", "Voice " + (config.voiceOn ? "on" : "off"));
+        $("sessionVoiceOn").setAttribute("aria-pressed", config.voiceOn ? "true" : "false");
+        $("sessionVoiceOff").setAttribute("aria-pressed", config.voiceOn ? "false" : "true");
         var dimBtn = $("dimBtn");
         dimBtn.setAttribute("aria-pressed", config.dimDisplay ? "true" : "false");
         dimBtn.textContent = config.dimDisplay ? "☀ Bright" : "🌙 Dim";
         dimBtn.setAttribute("aria-label", "Dim display " + (config.dimDisplay ? "on" : "off"));
 
-        var showMusicBar = config.musicOn || music.tracks.length > 0;
-        $("musicGroup").hidden = !showMusicBar;
-        if (showMusicBar) {
-          var trackText = !config.musicOn ? "🎵 Music off"
-            : music.current ? "🎵 " + music.current.title
-            : music.status === "loading" ? "🎵 Looking for tracks…"
-            : music.tracks.length ? "🎵 " + music.tracks.length +
-                (music.tracks.length === 1 ? " track" : " tracks") + " ready"
-            : "🎵 No tracks found — timer runs without music";
-          var musicKey = trackText + "|" + (config.musicOn ? "on" : "off") +
-            "|" + music.historyIndex + "/" + music.history.length;
-          if (renderSession._music !== musicKey) {
-            renderSession._music = musicKey;
-            $("musicTrack").textContent = trackText;
-            $("musicPrevBtn").hidden = !config.musicOn;
-            $("musicPrevBtn").disabled = !hasPreviousTrack();
-            $("musicNextBtn").hidden = !config.musicOn;
-            $("musicOffBtn").textContent = config.musicOn ? "Music: On" : "Music: Off";
-          }
+        /* Music controls are always on the countdown page. */
+        var trackText = musicTrackText(false);
+        var musicKey = trackText + "|" + config.musicMode +
+          "|" + music.historyIndex + "/" + music.history.length +
+          "|" + music.status;
+        if (renderSession._music !== musicKey) {
+          renderSession._music = musicKey;
+          $("musicTrack").textContent = trackText;
+          $("sessionMusicOff").setAttribute("aria-pressed", config.musicMode === "off" ? "true" : "false");
+          $("sessionMusicVeryLow").setAttribute("aria-pressed", config.musicMode === "verylow" ? "true" : "false");
+          $("sessionMusicLow").setAttribute("aria-pressed", config.musicMode === "low" ? "true" : "false");
+          $("musicPrevBtn").disabled = !config.musicOn || !hasPreviousTrack();
+          $("musicNextBtn").disabled = !config.musicOn;
         }
         updateMediaSession(step);
       }
@@ -2730,10 +2847,11 @@
         $("stopBtn").addEventListener("click", stopSession);
         $("restartBtn").addEventListener("click", startSession);
         $("blockedBtn").addEventListener("click", enableSound);
-        $("voiceBtn").addEventListener("click", function () {
-          config.voiceOn = !config.voiceOn;
-          if (!config.voiceOn) cancelSpeech();
-          onConfigChanged();
+        $("sessionVoiceOn").addEventListener("click", function () { setVoiceOn(true); });
+        $("sessionVoiceOff").addEventListener("click", function () { setVoiceOn(false); });
+        [["sessionMusicOff", "off"], ["sessionMusicVeryLow", "verylow"],
+         ["sessionMusicLow", "low"]].forEach(function (pair) {
+          $(pair[0]).addEventListener("click", function () { setMusicMode(pair[1]); });
         });
         $("dimBtn").addEventListener("click", function () {
           config.dimDisplay = !config.dimDisplay;
@@ -2741,15 +2859,8 @@
         });
         $("langNl").addEventListener("click", function () { config.language = "nl"; onConfigChanged(); });
         $("langEn").addEventListener("click", function () { config.language = "en"; onConfigChanged(); });
-        $("voiceToggle").addEventListener("click", function () {
-          config.voiceOn = !config.voiceOn;
-          if (!config.voiceOn) cancelSpeech();
-          onConfigChanged();
-        });
-        $("beepsToggle").addEventListener("click", function () {
-          config.beepsOn = !config.beepsOn;
-          onConfigChanged();
-        });
+        $("setupVoiceOn").addEventListener("click", function () { setVoiceOn(true); });
+        $("setupVoiceOff").addEventListener("click", function () { setVoiceOn(false); });
         $("keepToggle").addEventListener("click", function () {
           config.keepScreenOn = !config.keepScreenOn;
           onConfigChanged();
@@ -2758,48 +2869,18 @@
           config.dimDisplay = !config.dimDisplay;
           onConfigChanged();
         });
-        $("musicToggle").addEventListener("click", function () {
-          config.musicOn = !config.musicOn;
-          if (!config.musicOn) stopMusic(false);
-          onConfigChanged();
-          if (config.musicOn) maybeDiscoverMusic();
-          else renderMusicStatus();
+        [["setupMusicOff", "off"], ["setupMusicVeryLow", "verylow"],
+         ["setupMusicLow", "low"]].forEach(function (pair) {
+          $(pair[0]).addEventListener("click", function () { setMusicMode(pair[1]); });
         });
         $("musicRefreshBtn").addEventListener("click", function () {
           discoverMusic();
         });
-        [["duckPause", "pause"], ["duckVeryLow", "verylow"], ["duckLow", "low"]]
-          .forEach(function (pair) {
-            $(pair[0]).addEventListener("click", function () {
-              config.voiceOverMusic = pair[1];
-              saveSettingsSoon();
-              renderSetup();
-              applyVoiceOverMusicMode();
-            });
-          });
-        $("musicVolume").addEventListener("input", function () {
-          config.musicVolume = Math.min(1, Math.max(0, Number(this.value) / 100));
-          $("musicVolumeVal").textContent = Math.round(config.musicVolume * 100) + "%";
-          if (music.wanted && music.el && !music.el.paused) {
-            rampMusicLevel(musicTargetLevel(), 60);
-          } else {
-            music.level = musicTargetLevel(); applyMusicLevel();
-          }
-          saveSettingsSoon();
-        });
+        $("testMusicBtn").addEventListener("click", toggleMusicTest);
+        $("setupMusicPrevBtn").addEventListener("click", previousMusicTrack);
+        $("setupMusicNextBtn").addEventListener("click", nextMusicTrack);
         $("musicPrevBtn").addEventListener("click", previousMusicTrack);
         $("musicNextBtn").addEventListener("click", nextMusicTrack);
-        $("musicOffBtn").addEventListener("click", function () {
-          config.musicOn = !config.musicOn;
-          if (!config.musicOn) {
-            stopMusic(false);
-          } else {
-            music.wanted = true;
-            maybeDiscoverMusic();
-            if (status === "running") startMusic();
-          }
-          onConfigChanged();
-        });
         $("testVoiceBtn").addEventListener("click", function () {
           /* This tap also unlocks audio on iPhone. Dutch plays the real
              built-in clips, so this is exactly how training will sound. */
@@ -2823,7 +2904,8 @@
             id: "p" + Date.now(), name: name,
             stations: config.stations, workSec: config.workSec, restSec: config.restSec,
             rounds: config.rounds, roundRestSec: config.roundRestSec,
-            prepSec: config.prepSec, language: config.language, musicOn: config.musicOn
+            prepSec: config.prepSec, language: config.language,
+            musicMode: config.musicMode, voiceOn: config.voiceOn
           };
           presets.push(preset);
           activePresetId = preset.id;
