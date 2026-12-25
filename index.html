@@ -106,7 +106,12 @@
       .install { margin-top: 22px; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
       .install .title { font-size: 16px; font-weight: 900; }
       .install ol { margin: 10px 0 0; padding-left: 22px; color: var(--dim); font-size: 15px; line-height: 1.55; }
-      .install p { margin: 10px 0 0; color: var(--dim); font-size: 14px; line-height: 1.45; }
+      .install p { margin: 10px 0 0; color: var(--dim); font-size: 15px; line-height: 1.55; }
+      .install p strong { color: var(--text); }
+      .install a { color: var(--accent); font-weight: 800; overflow-wrap: anywhere; }
+      .install .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+      .install .copy-btn { border-radius: 999px; background: var(--accent); color: #fff; padding: 12px 22px; font-size: 16px; font-weight: 900; }
+      .install .copy-msg { font-size: 15px; font-weight: 800; color: var(--green); }
 
       .start-bar { margin-top: 22px; padding: 4px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       .start-btn { width: 100%; border-radius: 22px; background: var(--accent); color: #fff; padding: 20px; font-size: 25px; font-weight: 900; box-shadow: 0 8px 30px rgba(255, 107, 0, 0.35); }
@@ -263,19 +268,27 @@
         </section>
         <p class="notice" id="notice" role="status"></p>
 
-        <section class="install" aria-label="Put this app on your phone">
-          <div class="title">📱 Put this app on your iPhone</div>
-          <ol>
-            <li>Save this file on your phone and open it in <strong>Safari</strong>.</li>
-            <li>Tap <strong>Share</strong> (the square with the arrow up).</li>
-            <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-          </ol>
+        <section class="install" aria-label="Install or share this app">
+          <div class="title">📲 Install / share this app</div>
+          <p><strong>Install on your phone:</strong></p>
+          <p><strong>iPhone:</strong> open this page in Safari → Share → Add to Home Screen.</p>
+          <p><strong>Android:</strong> open in Chrome → menu (⋮) → Add to Home screen / Install app.</p>
           <p>
-            You get a Circuit Timer icon on your home screen. It opens full-screen like an
-            app, without Muse; the timer and voice work without internet (music, if you
-            turn it on, streams from your music folder). Your settings and presets are
-            saved on the phone. Keep the app open during training — it keeps the screen on
-            by itself.
+            Then tap the Circuit Timer icon on your Home Screen. Your settings save on
+            your own phone.
+          </p>
+          <p>
+            <strong>Share:</strong> send this link to anyone:
+            <a href="https://ali-bozorgmehr.github.io/circuit-timer/">https://ali-bozorgmehr.github.io/circuit-timer/</a>
+          </p>
+          <div class="copy-row">
+            <button type="button" class="copy-btn" id="copyLinkBtn">Copy link</button>
+            <span class="copy-msg" id="copyLinkMsg" role="status" aria-live="polite"></span>
+          </div>
+          <p>
+            Want your own music? Fork the GitHub repository
+            (<a href="https://github.com/Ali-Bozorgmehr/circuit-timer">github.com/Ali-Bozorgmehr/circuit-timer</a>),
+            enable GitHub Pages in your copy, and put your MP3 files in the music folder.
           </p>
         </section>
 
@@ -2494,6 +2507,44 @@
       renderSetup();
       maybeDiscoverMusic();
       restoreSession();
+    </script>
+    <script>
+      "use strict";
+      (function () {
+        var btn = document.getElementById("copyLinkBtn");
+        var msg = document.getElementById("copyLinkMsg");
+        if (!btn || !msg) return;
+        var LINK = "https://ali-bozorgmehr.github.io/circuit-timer/";
+        var timer = null;
+        function show(text) {
+          msg.textContent = text;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function () { msg.textContent = ""; }, 3000);
+        }
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = LINK;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, LINK.length);
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          show(ok ? "✓ Link copied!" : "Copy this link: " + LINK);
+        }
+        btn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(LINK).then(function () {
+              show("✓ Link copied!");
+            }, fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        });
+      })();
     </script>
   </body>
 </html>
