@@ -133,9 +133,11 @@
       .next-line { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--dim); }
       .last-say { margin: 8px 0 0; text-align: center; font-size: 17px; font-weight: 900; color: var(--accent); min-height: 24px; }
       .blocked-btn { width: 100%; margin-top: 12px; border-radius: var(--radius); background: var(--amber); color: #000; padding: 14px 16px; font-size: 16px; font-weight: 900; }
-      .music-bar { display: flex; align-items: center; gap: 8px; margin-top: 12px; border-radius: var(--radius); background: var(--surface); padding: 8px 8px 8px 16px; }
-      .music-track { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; }
-      .music-bar button { flex: none; border-radius: 999px; background: var(--surface2); padding: 10px 14px; font-size: 14px; font-weight: 900; }
+      .music-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; border-radius: var(--radius); background: var(--surface); padding: 10px; }
+      .music-track { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 6px 0; font-size: 15px; font-weight: 800; }
+      .music-bar button { flex: 1 1 92px; min-width: 0; min-height: 52px; border-radius: 999px; background: var(--surface2); padding: 12px 8px; font-size: 15px; font-weight: 900; white-space: nowrap; }
+      .music-bar button:disabled { opacity: 0.35; cursor: default; }
+      .music-bar button:disabled:active { transform: none; }
       .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
       .controls button { border-radius: var(--radius); background: var(--surface2); padding: 16px 6px; font-size: 16px; font-weight: 900; }
       .controls .main { grid-column: span 2; background: var(--accent); color: #fff; font-size: 20px; }
@@ -311,7 +313,8 @@
           <p class="last-say" id="lastSay" aria-live="polite"></p>
           <div class="music-bar" id="musicBar" hidden>
             <span class="music-track" id="musicTrack"></span>
-            <button type="button" id="musicNextBtn" aria-label="Next music track">Next track ⏭</button>
+            <button type="button" id="musicPrevBtn" aria-label="Previous music track" disabled>⏮ Previous</button>
+            <button type="button" id="musicNextBtn" aria-label="Next music track">Next ⏭</button>
             <button type="button" id="musicOffBtn" aria-label="Turn music on or off">Music: On</button>
           </div>
           <button type="button" class="blocked-btn" id="blockedBtn" hidden>🔇 Sound is blocked — tap to enable sound</button>
@@ -1140,6 +1143,7 @@
       var AUDIO_EXT = /\.(mp3|m4a|ogg|oga|wav)$/i;
       var music = {
         tracks: [], queue: [], current: null, el: null,
+        history: [], historyIndex: -1, /* played tracks; Previous/Next walk this */
         gainNode: null, routed: false,
         status: "idle", /* idle | loading | ready | empty | error */
         statusText: "", source: "",
@@ -1218,8 +1222,10 @@
         if (!music.queue.length) {
           music.queue = shuffledCopy(music.tracks);
           /* Never the same track twice in a row across a reshuffle. */
-          if (music.queue.length > 1 && music.current &&
-              music.queue[0].url === music.current.url) {
+          var lastPlayed = music.current ||
+            (music.historyIndex >= 0 ? music.history[music.historyIndex] : null);
+          if (music.queue.length > 1 && lastPlayed &&
+              music.queue[0].url === lastPlayed.url) {
             var tmp = music.queue[0];
             music.queue[0] = music.queue[1]; music.queue[1] = tmp;
           }
@@ -1579,18 +1585,60 @@
           });
         }
       }
-      function playMusicTrack(track) {
+      function playMusicTrack(track, stayPaused) {
         if (!track) return;
         var el = ensureMusicEl();
         music.current = track;
         el.src = track.url;
         routeMusicThroughWebAudio(track);
-        tryPlayMusicEl();
+        if (stayPaused && status === "paused") {
+          /* Track changed while the timer is paused: load it, stay silent,
+             resume plays it from the start. Duck state still applies. */
+          cancelMusicRamps();
+          el.pause();
+          music.pausedForVoice = music.ducked && duckPausesMusic();
+          music.level = musicTargetLevel(); applyMusicLevel();
+        } else {
+          /* tryPlayMusicEl respects the voice duck: pause mode holds the
+             new track silent until the voice ends, very-low/low start it
+             at the ducked level. */
+          tryPlayMusicEl();
+        }
         renderSession();
       }
-      function playNextTrack() {
+      function playNextTrack(stayPaused) {
+        /* Gone back with Previous? Next first walks forward through the
+           history again; only at the newest track does it pick a new
+           shuffled one. */
+        if (music.historyIndex < music.history.length - 1) {
+          music.historyIndex++;
+          playMusicTrack(music.history[music.historyIndex], stayPaused);
+          return;
+        }
         var track = nextQueuedTrack();
-        if (track) playMusicTrack(track);
+        if (!track) return;
+        var last = music.historyIndex >= 0
+          ? music.history[music.historyIndex] : null;
+        if (!last || last.url !== track.url) {
+          music.history.push(track);
+          if (music.history.length > 100) music.history.shift();
+          music.historyIndex = music.history.length - 1;
+        }
+        /* Same track again (one-track folder): restart it, no history
+           growth, so Previous stays correctly disabled. */
+        playMusicTrack(track, stayPaused);
+      }
+      function hasPreviousTrack() {
+        return !!(config.musicOn && music.current && music.historyIndex > 0);
+      }
+      function previousMusicTrack() {
+        if (!hasPreviousTrack()) return;
+        music.wanted = true;
+        music.blocked = false;
+        audio.unlock(); /* keep the Web Audio gain path audible */
+        music.historyIndex--;
+        playMusicTrack(music.history[music.historyIndex],
+          status === "paused");
       }
       /* Called synchronously inside the Start tap, so iPhone allows the
          music element to play. If tracks are not known yet, discovery runs
@@ -1669,9 +1717,10 @@
         music.wanted = true;
         music.blocked = false;
         audio.unlock(); /* keep the Web Audio gain path audible */
-        if (music.tracks.length) { playNextTrack(); return; }
+        var stayPaused = status === "paused";
+        if (music.tracks.length) { playNextTrack(stayPaused); return; }
         discoverMusic().then(function () {
-          if (music.wanted && music.tracks.length) playNextTrack();
+          if (music.wanted && music.tracks.length) playNextTrack(stayPaused);
         });
       }
       /* Test voice with music on: start the music first so the duck is
@@ -1708,6 +1757,10 @@
             targetLevel: musicTargetLevel(),
             mode: config.voiceOverMusic,
             elPaused: music.el ? music.el.paused : null,
+            current: music.current ? music.current.title : null,
+            history: music.history.map(function (t) { return t.title; }),
+            historyIndex: music.historyIndex,
+            hasPrevious: hasPreviousTrack(),
             gain: music.gainNode ? music.gainNode.gain.value : null
           };
         }
@@ -2015,10 +2068,13 @@
             : music.tracks.length ? "🎵 " + music.tracks.length +
                 (music.tracks.length === 1 ? " track" : " tracks") + " ready"
             : "🎵 No tracks found — timer runs without music";
-          var musicKey = trackText + "|" + (config.musicOn ? "on" : "off");
+          var musicKey = trackText + "|" + (config.musicOn ? "on" : "off") +
+            "|" + music.historyIndex + "/" + music.history.length;
           if (renderSession._music !== musicKey) {
             renderSession._music = musicKey;
             $("musicTrack").textContent = trackText;
+            $("musicPrevBtn").hidden = !config.musicOn;
+            $("musicPrevBtn").disabled = !hasPreviousTrack();
             $("musicNextBtn").hidden = !config.musicOn;
             $("musicOffBtn").textContent = config.musicOn ? "Music: On" : "Music: Off";
           }
@@ -2354,6 +2410,7 @@
           }
           saveSettingsSoon();
         });
+        $("musicPrevBtn").addEventListener("click", previousMusicTrack);
         $("musicNextBtn").addEventListener("click", nextMusicTrack);
         $("musicOffBtn").addEventListener("click", function () {
           config.musicOn = !config.musicOn;
