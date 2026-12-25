@@ -285,7 +285,7 @@
         <section class="group" aria-label="Music settings">
           <div class="group-head">
             <h2 class="group-title">🎵 Music</h2>
-            <p class="group-sub">Off = no music. Very low or Low = music plays, and drops to very low or low while the voice speaks, so you always hear the voice clearly.</p>
+            <p class="group-sub">Off = no music. Very low or Low = music plays during training, and drops to very low or low while the voice speaks, so you always hear the voice clearly. Music stays silent on this page until you tap Test.</p>
           </div>
           <div class="seg full" role="group" aria-label="Music: Off, Very low or Low">
             <button type="button" id="setupMusicOff" aria-pressed="false">Off</button>
@@ -306,7 +306,7 @@
             Put MP3 files in a <strong>music</strong> folder next to <strong>index.html</strong>
             in your repository — on GitHub the app finds them automatically, no list to
             maintain. Tracks play shuffled during training. Tap <strong>Test</strong> to
-            hear the music here first; tap it again to stop. Music streams from your
+            hear the music here first; tap it again to stop. Previous / Next only change the track name here until Test is playing. Music streams from your
             repository, so it needs internet the first time each track plays. (On other
             hosting, add a <strong>music/manifest.json</strong> listing the file names.)
           </p>
@@ -386,19 +386,19 @@
           <h3>Setup screen — music</h3>
           <ul>
             <li><strong>Off</strong> — no music during training.</li>
-            <li><strong>Very low</strong> — music plays during training, and while the voice speaks it drops to very low (5%), so the voice is clearest. This is the starting choice.</li>
-            <li><strong>Low</strong> — music plays during training, and while the voice speaks it drops to low (20%), a little louder than Very low.</li>
+            <li><strong>Very low</strong> — music plays during training, and while the voice speaks it drops to very low (5%), so the voice is clearest. This is the starting choice. Choosing it on this setup screen does not start music here.</li>
+            <li><strong>Low</strong> — music plays during training, and while the voice speaks it drops to low (20%), a little louder than Very low. Choosing it on this setup screen does not start music here.</li>
             <li><strong>Track name</strong> — the track playing now, or the last track. Before the first track it says “No track yet — tap Test”.</li>
-            <li><strong>⏮ Previous track / Next track ⏭</strong> — change the preview track here on the setup screen. Previous is grey when there is no earlier track yet.</li>
+            <li><strong>⏮ Previous track / Next track ⏭</strong> — on the setup screen these only change the track name/selection silently; they never start music. If the Test preview is already playing, they switch the playing track. Previous is grey when there is no earlier track yet.</li>
             <li><strong>▶ Test / ⏹ Stop test</strong> — plays the music here so you can hear it before you start; tap again to stop. If music is Off, Test switches it to Very low and plays.</li>
-            <li><strong>↻ Refresh track list</strong> — looks again for music files, for example after you add new tracks.</li>
+            <li><strong>↻ Refresh track list</strong> — looks again for music files, for example after you add new tracks. Refreshing never starts music.</li>
           </ul>
 
           <h3>Setup screen — voice</h3>
           <ul>
             <li><strong>On</strong> — spoken announcements and countdown beeps are on.</li>
             <li><strong>Off</strong> — spoken announcements and countdown beeps are off.</li>
-            <li><strong>🔊 Test</strong> — plays a short example, so you can hear the voice (and the music under it) before you start.</li>
+            <li><strong>🔊 Test</strong> — plays a short voice example before you start. It does not start music; tap the Music Test button for music. If the music test is already playing, it drops under the voice.</li>
             <li><strong>Language: Nederlands / English</strong> — choose the language of the spoken announcements.</li>
           </ul>
 
@@ -413,7 +413,7 @@
 
           <h3>Opening the app again</h3>
           <ul>
-            <li>When you open the app, you always see the setup screen first. An old training never starts by itself — also not after you close the app completely (swipe it away) and open it again, and also not if your phone restores the old screen.</li>
+            <li>When you open the app, you always see the setup screen first, and music stays silent there until you tap ▶ Test, ▶ Start training or ▶ Resume session. An old training never starts by itself — also not after you close the app completely (swipe it away) and open it again, and also not if your phone restores the old screen.</li>
             <li><strong>▶ Resume session</strong> — only shows at the top of the setup screen when an unfinished training was saved. Tap it to continue that training at the correct round, station and time. If it was running, its clock kept going while the app was closed.</li>
             <li><strong>✕ Discard</strong> — deletes that saved old training, so you can start a new one with ▶ Start training.</li>
             <li>If the old training already finished while the app was closed, it disappears by itself and you just see the setup screen.</li>
@@ -488,7 +488,7 @@
             <strong>Circuit Timer by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 25 Dec 2026 · Music/Voice controls</span></p>
+          <p class="version-label"><span>Version 25 Dec 2026 · No autoplay</span></p>
         </footer>
       </main>
     </div>
@@ -1437,10 +1437,31 @@
         statusText: "", source: "",
         wanted: false, blocked: false, ducked: false,
         pausedForVoice: false, preview: false, previewManual: false,
-        duckPauseTimer: null, unduckTimer: null, previewStopTimer: null,
+        selectionPending: false, /* silently chosen on setup, not played yet */
+        pendingSilentNext: 0, /* silent Next taps waiting for track discovery */
+        duckPauseTimer: null, unduckTimer: null,
         level: 0, rampTimer: null, fadeOutTimer: null,
         consecutiveErrors: 0, discovering: null
       };
+      /* No autoplay on the setup (first) page: music may only sound
+         during a running session, or on setup while the explicit Music
+         Test preview is active. Every play path checks canPlayMusic(). */
+      function isSetupPreviewActive() {
+        return !!(view === "setup" && music.preview && music.previewManual && music.wanted);
+      }
+      function canPlayMusic() {
+        return !!(config.musicOn && music.wanted &&
+          ((view === "session" && status === "running") || isSetupPreviewActive()));
+      }
+      function enforceSetupSilence() {
+        if (view !== "setup" || isSetupPreviewActive()) return;
+        stopMusic(false); /* pause now; a silent track selection is kept */
+      }
+      function musicElHasTrack(track) {
+        if (!track || !music.el || !music.el.src) return false;
+        try { return new URL(track.url, window.location.href).href === music.el.src; }
+        catch (e) { return false; }
+      }
       function isAudioName(name) { return AUDIO_EXT.test(String(name || "")); }
       function cleanTrackName(name) {
         var clean = String(name || "").replace(/\.[^.]+$/, "")
@@ -1659,10 +1680,10 @@
         el.style.display = "none";
         el.addEventListener("ended", function () {
           music.consecutiveErrors = 0;
-          if (music.wanted && status === "running") playNextTrack();
+          if (canPlayMusic() && status === "running") playNextTrack();
         });
         el.addEventListener("error", function () {
-          if (!music.wanted || status !== "running" || !music.current) return;
+          if (!canPlayMusic() || !music.current) return;
           music.consecutiveErrors++;
           if (music.consecutiveErrors >= Math.max(1, music.tracks.length)) {
             music.statusText = "The music tracks could not be played — check the files in the music folder. The timer keeps running.";
@@ -1751,18 +1772,6 @@
         if (music.duckPauseTimer) { clearTimeout(music.duckPauseTimer); music.duckPauseTimer = null; }
         if (music.unduckTimer) { clearTimeout(music.unduckTimer); music.unduckTimer = null; }
       }
-      function schedulePreviewStop() {
-        if (!music.preview || music.previewManual) return; /* Test preview runs until tapped off */
-        if (music.previewStopTimer) clearTimeout(music.previewStopTimer);
-        music.previewStopTimer = setTimeout(function () {
-          music.previewStopTimer = null;
-          if (music.preview && !music.previewManual && status !== "running") {
-            music.preview = false;
-            stopMusic(false);
-            renderMusicStatus();
-          }
-        }, 4000);
-      }
       /* Voice on top, decisively: fade down in ~80 ms, then (pause mode,
          or no gain path) pause the element so the announcement plays in
          silence. Consecutive clips keep it down — the queue only unducks
@@ -1771,7 +1780,6 @@
       function setMusicDucked(ducked, immediate) {
         if (ducked) {
           if (music.unduckTimer) { clearTimeout(music.unduckTimer); music.unduckTimer = null; }
-          if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
           if (music.ducked) return; /* already down: stay down, no pumping */
           music.ducked = true;
           if (!music.wanted) return; /* never fight the finish fade-out */
@@ -1808,8 +1816,8 @@
         var wasPausedForVoice = music.pausedForVoice;
         music.pausedForVoice = false;
         if (!music.wanted) return; /* stopped/finished meanwhile */
-        var mayPlay = config.musicOn && (status === "running" || music.preview);
-        if (wasPausedForVoice && music.el && music.el.paused && mayPlay && music.current) {
+        var mayPlay = canPlayMusic();
+        if (wasPausedForVoice && music.el && music.el.paused && !music.el.ended && mayPlay && music.current) {
           music.level = 0; applyMusicLevel();
           var played;
           try { played = music.el.play(); } catch (e) { played = null; }
@@ -1826,7 +1834,6 @@
         } else {
           music.level = musicTargetLevel(); applyMusicLevel();
         }
-        schedulePreviewStop();
       }
       /* Mode changed in settings: apply it right away, even mid-announcement. */
       function applyVoiceOverMusicMode() {
@@ -1842,8 +1849,8 @@
             music.pausedForVoice = true;
             music.level = 0; applyMusicLevel();
           }
-        } else if (music.pausedForVoice && music.el && music.el.paused &&
-                   config.musicOn && (status === "running" || music.preview) && music.current) {
+        } else if (music.pausedForVoice && music.el && music.el.paused && !music.el.ended &&
+                   canPlayMusic() && music.current) {
           music.pausedForVoice = false;
           music.level = 0; applyMusicLevel();
           var played;
@@ -1858,6 +1865,12 @@
       }
       function tryPlayMusicEl() {
         var el = ensureMusicEl();
+        if (!canPlayMusic()) {
+          /* Setup without an explicit Test preview (or a paused/done
+             session) must stay silent, whatever asked to play. */
+          if (!el.paused) el.pause();
+          return;
+        }
         cancelMusicRamps();
         if (music.ducked && duckPausesMusic()) {
           /* Voice is speaking and music must be silent: hold the track
@@ -1873,7 +1886,6 @@
             try { ctx.resume().catch(function () {}); } catch (e) { /* tap will unlock */ }
           }
         }
-        if (music.preview && !voiceActive()) schedulePreviewStop();
         var played;
         try { played = el.play(); } catch (e) { played = null; }
         if (played && played.catch) {
@@ -1890,6 +1902,7 @@
         if (!track) return;
         var el = ensureMusicEl();
         music.current = track;
+        music.selectionPending = false;
         el.src = track.url;
         routeMusicThroughWebAudio(track);
         if (stayPaused && status === "paused") {
@@ -1906,17 +1919,17 @@
         }
         if (view === "setup") renderSetup(); else renderSession();
       }
-      function playNextTrack(stayPaused) {
+      function selectNextTrack() {
         /* Gone back with Previous? Next first walks forward through the
            history again; only at the newest track does it pick a new
-           shuffled one. */
+           shuffled one. Selection only — this never plays anything. */
         if (music.historyIndex < music.history.length - 1) {
           music.historyIndex++;
-          playMusicTrack(music.history[music.historyIndex], stayPaused);
-          return;
+          music.current = music.history[music.historyIndex];
+          return music.current;
         }
         var track = nextQueuedTrack();
-        if (!track) return;
+        if (!track) return null;
         var last = music.historyIndex >= 0
           ? music.history[music.historyIndex] : null;
         if (!last || last.url !== track.url) {
@@ -1924,38 +1937,100 @@
           if (music.history.length > 100) music.history.shift();
           music.historyIndex = music.history.length - 1;
         }
-        /* Same track again (one-track folder): restart it, no history
+        /* Same track again (one-track folder): reselect it, no history
            growth, so Previous stays correctly disabled. */
-        playMusicTrack(track, stayPaused);
+        music.current = track;
+        return track;
+      }
+      function playNextTrack(stayPaused) {
+        var track = selectNextTrack();
+        if (track) playMusicTrack(track, stayPaused);
       }
       function hasPreviousTrack() {
         return !!(music.current && music.historyIndex > 0);
       }
+      /* Setup Previous/Next while no Test preview is playing: change
+         the track name/selection only. No mode change, no wanted/
+         preview flags, no audio unlock, no play — the track is loaded
+         paused (if an element exists) so a later Test/Start plays
+         exactly the track whose name is shown. */
+      function selectTrackSilently(track) {
+        if (!track) return;
+        music.current = track;
+        music.selectionPending = true;
+        if (music.el) {
+          cancelMusicRamps();
+          music.el.pause();
+          music.el.src = track.url;
+          music.el.pause();
+          music.pausedForVoice = false;
+          music.level = musicTargetLevel(); applyMusicLevel();
+        }
+        if (view === "setup") renderSetup(); else renderSession();
+      }
+      function applyPendingSilentNext() {
+        while (music.pendingSilentNext > 0) {
+          if (view !== "setup" || !music.tracks.length ||
+              (isSetupPreviewActive() && music.el && !music.el.paused)) {
+            music.pendingSilentNext = 0;
+            break;
+          }
+          music.pendingSilentNext--;
+          var track = selectNextTrack();
+          if (track) selectTrackSilently(track);
+        }
+      }
+      function playSelectedTrack() {
+        if (!music.current) return false;
+        var el = ensureMusicEl();
+        music.selectionPending = false;
+        if (el.src && musicElHasTrack(music.current) && !el.ended) {
+          tryPlayMusicEl(); /* silently loaded track, from the start */
+          if (view === "setup") renderSetup(); else renderSession();
+          return true;
+        }
+        playMusicTrack(music.current);
+        return true;
+      }
       function previousMusicTrack() {
         if (!hasPreviousTrack()) return;
         if (view === "setup") {
-          /* Setup Previous previews: from Off it switches to Very low. */
-          if (config.musicMode === "off") setMusicMode("verylow");
-          music.preview = true; music.previewManual = true;
-        } else if (!config.musicOn) return;
+          music.historyIndex--;
+          var track = music.history[music.historyIndex];
+          if (isSetupPreviewActive()) {
+            /* Test preview is playing: switch the playing track. */
+            music.blocked = false;
+            audio.unlock(); /* keep the Web Audio gain path audible */
+            playMusicTrack(track);
+          } else {
+            selectTrackSilently(track); /* name/selection only, silent */
+          }
+          return;
+        }
+        if (view !== "session" || !config.musicOn ||
+            (status !== "running" && status !== "paused")) return;
         music.wanted = true;
         music.blocked = false;
         audio.unlock(); /* keep the Web Audio gain path audible */
         music.historyIndex--;
-        playMusicTrack(music.history[music.historyIndex],
-          view === "session" && status === "paused");
+        playMusicTrack(music.history[music.historyIndex], status === "paused");
       }
-      /* Called synchronously inside the Start tap, so iPhone allows the
-         music element to play. If tracks are not known yet, discovery runs
-         and playback is attempted when it lands (tap-to-enable if iOS
-         blocks that later attempt). */
+      /* Session music, started only by an explicit tap: Start training,
+         Resume session, or switching Music to Very low/Low during the
+         countdown. Called synchronously inside that tap, so iPhone
+         allows the music element to play. If tracks are not known yet,
+         discovery runs and playback is attempted when it lands (only
+         if the session is still running then). A Test preview playing
+         on setup transitions cleanly: the same track keeps playing;
+         with music Off the preview stops as setup is left. */
       function startMusic() {
-        if (!config.musicOn) return;
+        if (!config.musicOn) { stopMusic(false); return; }
         music.preview = false; music.previewManual = false;
-        if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
+        music.pendingSilentNext = 0;
         music.wanted = true;
         music.blocked = false;
         var el = ensureMusicEl();
+        if (music.selectionPending && music.current) { playSelectedTrack(); return; }
         if (music.current && !el.paused && !el.ended) {
           cancelMusicRamps(); /* e.g. Again during the finish fade-out */
           rampMusicLevel(musicTargetLevel(), 300);
@@ -1964,9 +2039,11 @@
         }
         if (music.tracks.length) { playNextTrack(); return; }
         discoverMusic().then(function () {
-          if (music.wanted && config.musicOn && status === "running" &&
-              music.tracks.length) playNextTrack();
-          else renderSession();
+          if (music.wanted && config.musicOn && view === "session" &&
+              status === "running" && music.tracks.length) {
+            if (music.selectionPending && music.current) playSelectedTrack();
+            else playNextTrack();
+          } else if (view === "session") renderSession();
         });
         renderSession();
       }
@@ -1974,18 +2051,26 @@
         if (music.el && !music.el.paused) music.el.pause();
       }
       function resumeMusic() {
-        if (!config.musicOn || !music.wanted) return;
+        /* Running session only: returning to setup, a banner, or a
+           visibility change on setup can never resume music. */
+        if (view !== "session" || status !== "running" ||
+            !config.musicOn || !music.wanted) return;
         music.blocked = false;
         var el = ensureMusicEl();
-        if (music.current && el.src && !el.ended) {
+        if (music.selectionPending && music.current) { playSelectedTrack(); return; }
+        if (music.current && el.src && musicElHasTrack(music.current) && !el.ended) {
           tryPlayMusicEl(); /* same track, where it paused */
           renderSession();
           return;
         }
+        if (music.current && el.src && !musicElHasTrack(music.current)) {
+          playMusicTrack(music.current);
+          return;
+        }
         if (music.tracks.length) { playNextTrack(); return; }
         discoverMusic().then(function () {
-          if (music.wanted && config.musicOn && status === "running" &&
-              music.tracks.length) playNextTrack();
+          if (music.wanted && config.musicOn && view === "session" &&
+              status === "running" && music.tracks.length) playNextTrack();
         });
       }
       function stopMusic(fade) {
@@ -1994,18 +2079,17 @@
         music.preview = false; music.previewManual = false;
         music.pausedForVoice = false;
         clearDuckTimers();
-        if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
-        if (!music.el) return;
+        if (!music.el) { cancelMusicRamps(); return; }
         var el = music.el;
-        /* music.current is kept: it is the last track, shown by name on
-           both pages, and switching music back on resumes it. */
-        if (el.paused) return;
+        /* music.current is kept: it is the selected/last track, shown
+           by name on both pages without playing. */
         if (!fade) {
           cancelMusicRamps();
-          el.pause();
+          el.pause(); /* setup is silent at once, no fade tail */
           music.level = musicTargetLevel(); applyMusicLevel();
           return;
         }
+        if (el.paused) { cancelMusicRamps(); return; }
         rampMusicLevel(0, 600);
         if (music.fadeOutTimer) clearTimeout(music.fadeOutTimer);
         music.fadeOutTimer = setTimeout(function () {
@@ -2019,53 +2103,87 @@
       }
       function nextMusicTrack() {
         if (view === "setup") {
-          /* Setup Next previews: from Off it switches to Very low. */
-          if (config.musicMode === "off") setMusicMode("verylow");
-          music.preview = true; music.previewManual = true;
-        } else if (!config.musicOn) return;
+          if (isSetupPreviewActive()) {
+            /* Test preview is playing: switch the playing track. */
+            music.blocked = false;
+            audio.unlock(); /* keep the Web Audio gain path audible */
+            if (music.tracks.length) { playNextTrack(); return; }
+            discoverMusic().then(function () {
+              if (isSetupPreviewActive() && config.musicOn && music.tracks.length) {
+                playNextTrack();
+              } else if (view === "setup") renderSetup();
+            });
+            renderSetup();
+            return;
+          }
+          /* No preview playing: silent selection only — no mode change,
+             no wanted/preview flags, no audio unlock, no play. If the
+             track list is still loading, the selection is applied
+             silently when discovery completes. */
+          if (music.tracks.length) {
+            var track = selectNextTrack();
+            if (track) selectTrackSilently(track);
+          } else {
+            music.pendingSilentNext++;
+            discoverMusic().then(applyPendingSilentNext);
+            renderSetup();
+          }
+          return;
+        }
+        if (view !== "session" || !config.musicOn ||
+            (status !== "running" && status !== "paused")) return;
         music.wanted = true;
         music.blocked = false;
         audio.unlock(); /* keep the Web Audio gain path audible */
-        var stayPaused = view === "session" && status === "paused";
-        if (music.tracks.length) { playNextTrack(stayPaused); return; }
+        if (music.tracks.length) { playNextTrack(status === "paused"); return; }
         discoverMusic().then(function () {
-          if (music.wanted && music.tracks.length) playNextTrack(stayPaused);
-          else if (view === "setup") renderSetup();
+          if (view === "session" && config.musicOn && music.wanted &&
+              (status === "running" || status === "paused") && music.tracks.length) {
+            playNextTrack(status === "paused");
+          } else if (view === "session") renderSession();
         });
-        if (view === "setup") renderSetup();
+        renderSession();
       }
-      /* Music preview on the setup page. Manual (the Music Test button,
-         Previous/Next) runs until tapped off. The voice Test borrows it
-         non-manually: music plays, drops for the voice, comes back, then
-         stops by itself a few seconds later — unless a manual preview is
-         already running, which it must not stop. */
+      /* Music preview on the setup page, started only by the explicit
+         Music Test tap. It runs until Stop test, music Off, leaving
+         the page, or Start/Resume transitions it into the session.
+         The Voice Test never starts it. */
       function startMusicPreview(manual) {
-        if (!config.musicOn) return;
-        if (music.previewStopTimer) { clearTimeout(music.previewStopTimer); music.previewStopTimer = null; }
+        if (!manual || view !== "setup" || !config.musicOn) return;
         music.preview = true;
-        if (manual) music.previewManual = true;
+        music.previewManual = true;
         music.wanted = true;
         music.blocked = false;
         var el = ensureMusicEl();
-        if (music.current && el.src && !el.ended) {
+        if (music.selectionPending && music.current) {
+          playSelectedTrack();
+          renderSetup();
+          return;
+        }
+        if (music.current && el.src && musicElHasTrack(music.current) && !el.ended) {
           if (el.paused && !music.pausedForVoice) tryPlayMusicEl();
           else if (!el.paused) {
-            cancelMusicRamps(); /* e.g. Test tapped during the stop fade-out */
+            cancelMusicRamps(); /* e.g. Test tapped during a fade-out */
             rampMusicLevel(musicTargetLevel(), 300);
           }
-          if (view === "setup") renderSetup();
+          renderSetup();
           return;
         }
         if (music.tracks.length) { playNextTrack(); return; }
         discoverMusic().then(function () {
-          if (music.preview && music.wanted && config.musicOn &&
-              status !== "running" && music.tracks.length) playNextTrack();
-          else if (view === "setup") renderSetup();
+          if (!isSetupPreviewActive() || !config.musicOn) {
+            if (view === "setup") renderSetup();
+            return; /* stopped/off/left setup while loading: stay silent */
+          }
+          applyPendingSilentNext(); /* silent Next taps made before Test */
+          if (music.selectionPending && music.current) playSelectedTrack();
+          else if (music.tracks.length) playNextTrack();
+          else renderSetup();
         });
-        if (view === "setup") renderSetup();
+        renderSetup();
       }
       function toggleMusicTest() {
-        if (music.previewManual && music.wanted) {
+        if (isSetupPreviewActive()) {
           stopMusic(false); /* keeps the track name as last track */
           renderSetup();
           return;
@@ -2075,9 +2193,11 @@
         startMusicPreview(true);
         renderSetup();
       }
-      /* The one music setting, changed from either page, effective at
-         once: Off stops the music; Very low / Low starts or continues it
-         (mid-session too) with that duck level while the voice speaks. */
+      /* The one music setting, changed from either page. Off stops the
+         music. Very low / Low starts or continues it only during the
+         countdown (running session) or while a Test preview is already
+         playing; on the setup page, switching mode alone never starts
+         music — only the Music Test button previews there. */
       function setMusicMode(mode) {
         if (["off", "verylow", "low"].indexOf(mode) < 0) return;
         config.musicMode = mode;
@@ -2085,34 +2205,44 @@
         config.voiceOverMusic = mode === "low" ? "low" : "verylow";
         if (mode === "off") {
           stopMusic(false);
-        } else {
+        } else if (view === "session" && status === "running") {
           audio.unlock(); /* keep the Web Audio gain path audible */
           maybeDiscoverMusic();
-          if (view === "session" && status === "running") {
-            music.wanted = true;
-            music.blocked = false;
-            if (music.current && music.el && music.el.src && !music.el.ended) {
-              resumeMusic(); /* same track, new duck level */
-            } else {
-              startMusic();
-            }
-          } else if (view === "session" && status === "paused") {
-            music.wanted = true;
-            if (!music.current && music.tracks.length) {
-              playNextTrack(true); /* load a track, stay silent until Resume */
-            } else if (!music.current) {
-              discoverMusic().then(function () {
-                if (view === "session" && status === "paused" &&
-                    config.musicOn && music.wanted && !music.current &&
-                    music.tracks.length) playNextTrack(true);
-              });
-            }
-          } else if (music.preview && music.wanted) {
-            applyVoiceOverMusicMode(); /* preview: new duck level right away */
-            if (!music.ducked && music.el && !music.el.paused) {
-              rampMusicLevel(musicTargetLevel(), 200);
-            }
+          music.wanted = true;
+          music.blocked = false;
+          if (music.selectionPending && music.current) {
+            playSelectedTrack();
+          } else if (music.current && music.el && music.el.src &&
+                     musicElHasTrack(music.current) && !music.el.ended) {
+            resumeMusic(); /* same track, new duck level */
+          } else {
+            startMusic();
           }
+        } else if (view === "session" && status === "paused") {
+          music.wanted = true;
+          maybeDiscoverMusic();
+          if (!music.current && music.tracks.length) {
+            playNextTrack(true); /* load a track, stay silent until Resume */
+          } else if (!music.current) {
+            discoverMusic().then(function () {
+              if (view === "session" && status === "paused" &&
+                  config.musicOn && music.wanted && !music.current &&
+                  music.tracks.length) playNextTrack(true);
+            });
+          }
+        } else if (isSetupPreviewActive()) {
+          audio.unlock(); /* keep the Web Audio gain path audible */
+          maybeDiscoverMusic();
+          applyVoiceOverMusicMode(); /* preview: new duck level right away */
+          if (!music.ducked && music.el && !music.el.paused && !music.el.ended) {
+            rampMusicLevel(musicTargetLevel(), 200);
+          }
+        } else {
+          /* Setup (or finished/idle): mode alone never starts music.
+             Discovery may run so the track count/name can show, but
+             its completion only renders — it never plays. */
+          enforceSetupSilence();
+          maybeDiscoverMusic();
         }
         updateBlocked();
         onConfigChanged(); /* saves + re-renders the visible page */
@@ -2137,6 +2267,8 @@
             targetLevel: musicTargetLevel(),
             mode: config.musicMode, musicOn: config.musicOn,
             previewManual: music.previewManual,
+            selectionPending: music.selectionPending,
+            pendingSilentNext: music.pendingSilentNext,
             elPaused: music.el ? music.el.paused : null,
             current: music.current ? music.current.title : null,
             history: music.history.map(function (t) { return t.title; }),
@@ -2271,7 +2403,7 @@
         $("setupMusicLow").setAttribute("aria-pressed", config.musicMode === "low" ? "true" : "false");
         $("setupMusicTrack").textContent = musicTrackText(true);
         $("setupMusicPrevBtn").disabled = !hasPreviousTrack();
-        var previewing = !!(music.previewManual && music.wanted);
+        var previewing = isSetupPreviewActive();
         var testBtn = $("testMusicBtn");
         testBtn.textContent = previewing ? "⏹ Stop test" : "▶ Test";
         testBtn.setAttribute("aria-pressed", previewing ? "true" : "false");
@@ -2294,7 +2426,7 @@
         if (!config.voiceOn) cancelSpeech();
         activePresetId = p.id;
         syncFieldInputs();
-        setMusicMode(p.musicMode || "off"); /* saves + renders; stops preview if Off */
+        setMusicMode(p.musicMode || "off"); /* saves + renders; on setup a preset never starts music (Off stops a preview) */
         notice("Preset “" + presetChipLabel(p) + "” loaded.");
       }
 
@@ -2341,6 +2473,10 @@
             ms.setActionHandler("play", null);
             ms.setActionHandler("pause", null);
             ms.setActionHandler("stop", null);
+            try {
+              ms.setActionHandler("nexttrack", null);
+              ms.setActionHandler("previoustrack", null);
+            } catch (e) { /* not supported everywhere */ }
           }
         } catch (e) { /* enhancement only */ }
       }
@@ -2470,6 +2606,9 @@
       }
       function showView(nextView) {
         view = nextView;
+        /* Returning to (or first showing) setup is silent unless an
+           explicit Music Test preview is already active there. */
+        if (view === "setup") enforceSetupSilence();
         $("setup").hidden = view !== "setup";
         $("session").hidden = view !== "session";
         if (view === "setup") renderSetup(); else renderSession();
@@ -2627,9 +2766,9 @@
       }
       function resumeSession() {
         audio.startKeepAlive(); /* synchronous in the tap: iOS unlock */
-        resumeMusic();
         endsAt = Date.now() + remainingMs;
         status = "running";
+        resumeMusic(); /* explicit Resume tap: session music may play */
         setWakeLockWanted(config.keepScreenOn);
         persistSession("running");
         startTicking();
@@ -2642,7 +2781,7 @@
         storageRemove(SESSION_KEY); /* stopped: no banner next launch */
         clearPendingSessionBanner();
         releaseWakeLock();
-        stopMusic(true);
+        stopMusic(false); /* setup page is silent immediately */
         audio.stopKeepAlive();
         soundBlocked = false;
         cancelSpeech();
@@ -2802,6 +2941,7 @@
       function discardSavedSession() {
         storageRemove(SESSION_KEY);
         clearPendingSessionBanner();
+        enforceSetupSilence(); /* Discard never starts music */
         notice("Previous session discarded.");
       }
       /* The phone restored this page from its back-forward cache
@@ -2820,8 +2960,8 @@
           persistSession(status);
         }
         stopTicking();
+        stopMusic(false); /* before cancelSpeech, so unduck cannot restart it */
         cancelSpeech();
-        stopMusic(false);
         releaseWakeLock();
         audio.stopKeepAlive();
         audio.paused = false;
@@ -2887,7 +3027,8 @@
           audio.keepAlive = true;
           audio.unlock();
           cancelSpeech(true);
-          startMusicPreview(); /* music on? hear it drop out for the voice */
+          /* Voice only: this tap never starts music. If a Music Test
+             preview is already playing, the announcement ducks it. */
           var wasOn = config.voiceOn;
           config.voiceOn = true;
           announce(config.language === "nl"
@@ -2931,6 +3072,7 @@
           /* On setup, only the banner time is refreshed (or it
              expires) — setup never auto-enters a saved session. */
           if (view === "setup") {
+            enforceSetupSilence(); /* return to setup never resumes music */
             if (pendingSession) refreshPendingBanner();
             return;
           }
@@ -2955,6 +3097,7 @@
            remember it, so the next show is handled as a restore. */
         window.addEventListener("pagehide", function () {
           pageHideSeen = true;
+          if (view === "setup") stopMusic(false); /* preview stops when leaving */
           if (view === "session" && (status === "running" || status === "paused")) {
             if (status === "running") remainingMs = Math.max(0, endsAt - Date.now());
             persistSession(status);
@@ -2972,8 +3115,8 @@
       buildFields();
       syncFieldInputs();
       wire();
-      showView("setup"); /* fresh launch always lands on setup */
-      maybeDiscoverMusic();
+      showView("setup"); /* fresh launch: setup, silent (enforced in showView) */
+      maybeDiscoverMusic(); /* track discovery only; completion never plays */
       checkSavedSessionOnLaunch();
     </script>
     <script>
