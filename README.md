@@ -33,6 +33,40 @@ Send anyone this link: https://ali-bozorgmehr.github.io/circuit-timer/
 3. Put your MP3 files in the **`music`** folder (simple filenames, no spaces, e.g. `energy-01.mp3`)
 4. Open your own link, turn on **"Play music from music folder"** in the app — tracks are found automatically, shuffled, and pause while the voice speaks
 
+## What each button does
+
+**Setup screen**
+- **Stations** — how many exercise stations in one round
+- **Rounds** — how many times you repeat all stations
+- **Work** — seconds of exercise at each station
+- **Rest / move** — seconds to rest and move to the next station
+- **Rest between rounds** — longer rest after each full round
+- **Get ready** — countdown seconds before the first station
+- **Total time** — full training time, updates while you change the numbers
+- **Preset chips** — tap to load a saved training setup
+- **Save preset** — save your current setup with a name
+- **Voice: Nederlands / English** — language of the spoken announcements
+- **Test voice** — hear the voice (and music pause for it) before you start
+- **Play music from music folder** — music on/off during training
+- **Voice over music: Pause music / Very low / Low** — what the music does while the voice speaks
+- **Music volume** — how loud the music plays
+- **Refresh tracks** — look again for music files in the folder
+- **Keep screen on** — phone screen stays on during training
+- **Dim display** — darker screen to save battery
+- **Copy link** — copy the app link to share it
+- **Start training** — begin the session
+
+**During training**
+- **Pause** — freeze the timer and music
+- **Resume** — continue where you paused
+- **Skip** — jump to the next part (next station / rest)
+- **Restart** — start the whole session again from the beginning
+- **Stop** — end the session and go back to setup
+- **⏮ Previous** — go back to the previous music track
+- **Next ⏭** — skip to the next music track
+- **Music on/off + volume** — control music without stopping the timer
+- **Dim** — darker screen during training
+
 ## Good to know
 
 - The screen stays on automatically during training. A web app cannot run with the phone screen locked — that is an iPhone/Android rule for web apps.

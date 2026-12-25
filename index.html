@@ -123,6 +123,14 @@
       .install .copy-btn { border-radius: 999px; background: var(--accent); color: #fff; padding: 12px 22px; font-size: 16px; font-weight: 900; }
       .install .copy-msg { font-size: 15px; font-weight: 800; color: var(--green); }
 
+      .help { margin-top: 22px; border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 16px 16px; background: var(--surface); }
+      .help summary { cursor: pointer; padding: 14px 0 10px; font-size: 18px; font-weight: 900; color: var(--accent); list-style-position: outside; }
+      .help summary .tap-hint { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--dim); }
+      .help h3 { margin: 18px 0 6px; font-size: 15px; font-weight: 900; color: var(--text); }
+      .help ul { margin: 0; padding-left: 20px; color: var(--dim); font-size: 15px; line-height: 1.55; }
+      .help li { margin-top: 5px; overflow-wrap: anywhere; }
+      .help li strong { color: var(--text); }
+
       .start-bar { margin-top: 22px; padding: 4px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       .start-btn { width: 100%; border-radius: 22px; background: var(--accent); color: #fff; padding: 20px; font-size: 25px; font-weight: 900; box-shadow: 0 8px 30px rgba(255, 107, 0, 0.35); }
 
@@ -279,6 +287,71 @@
           <button type="button" id="savePresetBtn">Save preset</button>
         </section>
         <p class="notice" id="notice" role="status"></p>
+
+        <details class="help" aria-label="What each button does">
+          <summary>❓ What each button does<span class="tap-hint">Tap here to open the full list.</span></summary>
+
+          <h3>Setup screen — your training plan</h3>
+          <ul>
+            <li><strong>Total training time</strong> — shows how long the whole training takes. The orange label (for example 40:20) means 40 seconds work : 20 seconds rest.</li>
+            <li><strong>Stations − / +</strong> — how many exercises you do in one round. Tap − or +, or type the number.</li>
+            <li><strong>Rounds − / +</strong> — how many times you repeat all the stations.</li>
+            <li><strong>Work (seconds) − / +</strong> — exercise time at each station, in seconds.</li>
+            <li><strong>Rest / move (seconds) − / +</strong> — rest time to walk to the next station, in seconds.</li>
+            <li><strong>Rest between rounds (sec) − / +</strong> — the longer rest after each round, in seconds.</li>
+            <li><strong>Get ready (seconds) − / +</strong> — waiting time before the first exercise starts, in seconds.</li>
+            <li><strong>Preset name (orange label under “My presets”)</strong> — tap it to load those saved settings.</li>
+            <li><strong>✕ on a preset</strong> — deletes that saved preset.</li>
+            <li><strong>Preset name box + Save preset</strong> — type a name, then tap Save preset to keep these settings for later.</li>
+          </ul>
+
+          <h3>Setup screen — voice</h3>
+          <ul>
+            <li><strong>Nederlands / English</strong> — choose the language of the spoken announcements.</li>
+            <li><strong>Voice: On / Off</strong> — turns the spoken announcements on or off.</li>
+            <li><strong>Countdown beeps: On / Off</strong> — turns the beeps in the last seconds before a change on or off.</li>
+            <li><strong>🔊 Test voice</strong> — plays a short example, so you can hear the voice (and the music under it) before you start.</li>
+          </ul>
+
+          <h3>Setup screen — music</h3>
+          <ul>
+            <li><strong>Play music from music folder: On / Off</strong> — turns music during training on or off. Tracks play in random order.</li>
+            <li><strong>↻ Refresh track list</strong> — looks again for music files, for example after you add new tracks.</li>
+            <li><strong>Music volume slider</strong> — slide left for quieter music, right for louder music.</li>
+            <li><strong>⏸ Pause music</strong> — while the voice speaks, the music stops completely, then continues. Best to hear the voice.</li>
+            <li><strong>Very low</strong> — while the voice speaks, the music plays very quietly under the voice.</li>
+            <li><strong>Low</strong> — while the voice speaks, the music plays quietly under the voice, a little louder than Very low.</li>
+          </ul>
+
+          <h3>Setup screen — screen, sharing and start</h3>
+          <ul>
+            <li><strong>Keep screen on during training: On / Off</strong> — On keeps your phone screen awake while you train, so the timer and voice keep going.</li>
+            <li><strong>Dim display: On / Off</strong> — makes the training screen very dark to save battery.</li>
+            <li><strong>Copy link</strong> — copies the app link, so you can paste it in a message and send it to someone.</li>
+            <li><strong>▶ Start training</strong> — starts your training with the settings on this screen.</li>
+          </ul>
+
+          <h3>During training</h3>
+          <ul>
+            <li><strong>❚❚ Pause</strong> — stops the timer for a moment. The button then changes to Resume.</li>
+            <li><strong>▶ Resume</strong> — continues the training where you paused it.</li>
+            <li><strong>Skip ⏭</strong> — ends this part now and goes to the next part (for example from work to rest).</li>
+            <li><strong>■ Stop</strong> — ends the training and goes back to the setup screen.</li>
+            <li><strong>↻ Restart</strong> — starts the same training again from the beginning.</li>
+            <li><strong>🔊 Voice on / 🔇 Voice off</strong> — turns the spoken announcements on or off during training.</li>
+            <li><strong>🌙 Dim / ☀ Bright</strong> — makes the screen very dark, or back to normal brightness.</li>
+            <li><strong>⏮ Previous</strong> — plays the music track before this one. It is grey when there is no earlier track yet.</li>
+            <li><strong>Next ⏭</strong> — plays the next music track.</li>
+            <li><strong>Music: On / Off</strong> — turns the music on or off during training. To change the volume, stop and use the Music volume slider on the setup screen.</li>
+            <li><strong>🔇 Sound is blocked — tap to enable sound</strong> — only shows if your phone blocks the sound. Tap it once to allow voice and music.</li>
+          </ul>
+
+          <h3>When training is finished</h3>
+          <ul>
+            <li><strong>↻ Again</strong> — does the same training one more time.</li>
+            <li><strong>Settings</strong> — goes back to the setup screen to change your settings.</li>
+          </ul>
+        </details>
 
         <section class="install" aria-label="Install or share this app">
           <div class="title">📲 Install / share this app</div>
