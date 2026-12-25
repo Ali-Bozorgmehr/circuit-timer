@@ -143,6 +143,21 @@
       .help li { margin-top: 5px; overflow-wrap: anywhere; }
       .help li strong { color: var(--text); }
 
+
+      .qr-box { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; }
+      .qr-box .qr-title { font-size: 17px; font-weight: 900; color: var(--text); }
+      .qr-box p { margin: 8px auto 0; max-width: 420px; }
+      .qr-btn { display: block; margin: 16px auto 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; line-height: 0; }
+      .qr-btn svg { width: min(260px, 72vw); height: auto; display: block; }
+      .qr-hint { margin-top: 10px !important; font-size: 14px !important; font-weight: 800; color: var(--accent) !important; }
+      .qr-overlay { position: fixed; inset: 0; z-index: 50; background: #fff; color: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); text-align: center; }
+      .qr-overlay h2 { margin: 0; font-size: clamp(26px, 7vw, 40px); font-weight: 900; line-height: 1.15; }
+      .qr-overlay h2 .by-ali { color: var(--accent); }
+      .qr-overlay .qr-big { line-height: 0; }
+      .qr-overlay .qr-big svg { width: min(88vw, 62dvh, 520px); height: auto; display: block; }
+      .qr-overlay .qr-url { margin: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+      .qr-overlay .qr-close { border-radius: 999px; background: #000; color: #fff; padding: 16px 34px; min-height: 58px; font-size: 18px; font-weight: 900; }
+
       .start-bar { margin-top: 40px; padding: 28px 0 calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); border-top: 2px solid var(--border); }
       .start-btn { width: 100%; min-height: 76px; border-radius: 22px; background: var(--accent); color: #fff; padding: 22px; font-size: 26px; font-weight: 900; box-shadow: 0 8px 30px rgba(255, 107, 0, 0.35); }
 
@@ -362,6 +377,7 @@
           <ul>
             <li><strong>Keep screen on during training: On / Off</strong> — On keeps your phone screen awake while you train, so the timer and voice keep going.</li>
             <li><strong>Dim display: On / Off</strong> — makes the training screen very dark to save battery.</li>
+            <li><strong>QR code (Scan to install)</strong> — tap it to make it big on the screen, so someone next to you can scan it with their phone camera and open the app. Tap ✕ Close to go back.</li>
             <li><strong>Copy link</strong> — copies the app link, so you can paste it in a message and send it to someone.</li>
             <li><strong>▶ Start training</strong> — starts your training with the settings on this screen.</li>
           </ul>
@@ -414,6 +430,13 @@
           <div class="copy-row">
             <button type="button" class="copy-btn" id="copyLinkBtn">Copy link</button>
             <span class="copy-msg" id="copyLinkMsg" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="qr-box">
+            <div class="qr-title">📷 Scan to install</div>
+            <p>Show this QR code to someone — they scan it with their phone camera and the app opens. Then they follow the install steps above.</p>
+            <button type="button" class="qr-btn" id="qrBtn" aria-label="Enlarge QR code to scan and install Circuit Timer by Ali"><svg viewBox="0 0 41 41" role="img" aria-label="QR code to open Circuit Timer by Ali" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="41" height="41" fill="#fff"/><path d="M4 4h7v1h-7zM15 4h1v1h-1zM23 4h3v1h-3zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM18 6h1v1h-1zM25 6h4v1h-4zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM19 7h1v1h-1zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM16 8h5v1h-5zM24 8h1v1h-1zM26 8h2v1h-2zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM17 9h2v1h-2zM21 9h3v1h-3zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h1v1h-1zM14 11h3v1h-3zM20 11h1v1h-1zM22 11h5v1h-5zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h2v1h-2zM21 12h3v1h-3zM26 12h3v1h-3zM30 12h5v1h-5zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h6v1h-6zM20 13h8v1h-8zM30 13h2v1h-2zM33 13h2v1h-2zM36 13h1v1h-1zM10 14h2v1h-2zM13 14h1v1h-1zM16 14h6v1h-6zM24 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM34 14h2v1h-2zM6 15h2v1h-2zM9 15h1v1h-1zM17 15h1v1h-1zM19 15h4v1h-4zM24 15h2v1h-2zM29 15h1v1h-1zM32 15h5v1h-5zM10 16h1v1h-1zM13 16h3v1h-3zM18 16h3v1h-3zM24 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM35 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM12 17h2v1h-2zM16 17h1v1h-1zM19 17h1v1h-1zM21 17h2v1h-2zM27 17h1v1h-1zM29 17h2v1h-2zM34 17h3v1h-3zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h4v1h-4zM16 18h1v1h-1zM19 18h3v1h-3zM24 18h1v1h-1zM29 18h2v1h-2zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM8 19h2v1h-2zM13 19h7v1h-7zM22 19h1v1h-1zM25 19h1v1h-1zM28 19h3v1h-3zM33 19h2v1h-2zM4 20h2v1h-2zM10 20h4v1h-4zM15 20h1v1h-1zM17 20h5v1h-5zM26 20h4v1h-4zM31 20h2v1h-2zM36 20h1v1h-1zM4 21h2v1h-2zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM17 21h2v1h-2zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h2v1h-2zM30 21h2v1h-2zM33 21h2v1h-2zM36 21h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h1v1h-1zM15 22h2v1h-2zM19 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM34 22h1v1h-1zM4 23h2v1h-2zM12 23h2v1h-2zM15 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM24 23h3v1h-3zM28 23h1v1h-1zM31 23h6v1h-6zM4 24h2v1h-2zM8 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM18 24h1v1h-1zM22 24h2v1h-2zM25 24h1v1h-1zM27 24h2v1h-2zM32 24h2v1h-2zM35 24h2v1h-2zM4 25h2v1h-2zM8 25h1v1h-1zM12 25h1v1h-1zM17 25h4v1h-4zM24 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h2v1h-2zM17 26h2v1h-2zM21 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM32 26h4v1h-4zM4 27h1v1h-1zM6 27h4v1h-4zM15 27h1v1h-1zM20 27h1v1h-1zM23 27h4v1h-4zM29 27h1v1h-1zM31 27h1v1h-1zM33 27h4v1h-4zM4 28h1v1h-1zM6 28h2v1h-2zM10 28h1v1h-1zM12 28h2v1h-2zM17 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h6v1h-6zM35 28h2v1h-2zM12 29h1v1h-1zM14 29h2v1h-2zM17 29h1v1h-1zM20 29h5v1h-5zM26 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM4 30h7v1h-7zM15 30h2v1h-2zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h2v1h-2zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM19 31h6v1h-6zM27 31h2v1h-2zM32 31h4v1h-4zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h2v1h-2zM18 32h3v1h-3zM24 32h3v1h-3zM28 32h6v1h-6zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM18 33h2v1h-2zM21 33h2v1h-2zM25 33h1v1h-1zM28 33h2v1h-2zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM16 34h2v1h-2zM19 34h2v1h-2zM22 34h1v1h-1zM24 34h1v1h-1zM27 34h1v1h-1zM30 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h2v1h-2zM16 35h2v1h-2zM19 35h1v1h-1zM25 35h1v1h-1zM27 35h1v1h-1zM29 35h2v1h-2zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM18 36h4v1h-4zM26 36h4v1h-4zM31 36h1v1h-1zM35 36h1v1h-1z" fill="#000"/></svg></button>
+            <p class="qr-hint">Tap the QR code to make it big</p>
           </div>
           <p>
             Want your own music? Fork the GitHub repository
@@ -498,6 +521,13 @@
           <ol id="logList"></ol>
         </div>
       </main>
+    </div>
+
+    <div class="qr-overlay" id="qrOverlay" hidden role="dialog" aria-modal="true" aria-label="QR code to install Circuit Timer by Ali">
+      <h2>Circuit Timer <span class="by-ali">by Ali</span><br />Scan to install</h2>
+      <div class="qr-big"><svg viewBox="0 0 41 41" role="img" aria-label="QR code to open Circuit Timer by Ali" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="41" height="41" fill="#fff"/><path d="M4 4h7v1h-7zM15 4h1v1h-1zM23 4h3v1h-3zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM18 6h1v1h-1zM25 6h4v1h-4zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM19 7h1v1h-1zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM16 8h5v1h-5zM24 8h1v1h-1zM26 8h2v1h-2zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM17 9h2v1h-2zM21 9h3v1h-3zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h1v1h-1zM14 11h3v1h-3zM20 11h1v1h-1zM22 11h5v1h-5zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h2v1h-2zM21 12h3v1h-3zM26 12h3v1h-3zM30 12h5v1h-5zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h6v1h-6zM20 13h8v1h-8zM30 13h2v1h-2zM33 13h2v1h-2zM36 13h1v1h-1zM10 14h2v1h-2zM13 14h1v1h-1zM16 14h6v1h-6zM24 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM34 14h2v1h-2zM6 15h2v1h-2zM9 15h1v1h-1zM17 15h1v1h-1zM19 15h4v1h-4zM24 15h2v1h-2zM29 15h1v1h-1zM32 15h5v1h-5zM10 16h1v1h-1zM13 16h3v1h-3zM18 16h3v1h-3zM24 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM35 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM12 17h2v1h-2zM16 17h1v1h-1zM19 17h1v1h-1zM21 17h2v1h-2zM27 17h1v1h-1zM29 17h2v1h-2zM34 17h3v1h-3zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h4v1h-4zM16 18h1v1h-1zM19 18h3v1h-3zM24 18h1v1h-1zM29 18h2v1h-2zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM8 19h2v1h-2zM13 19h7v1h-7zM22 19h1v1h-1zM25 19h1v1h-1zM28 19h3v1h-3zM33 19h2v1h-2zM4 20h2v1h-2zM10 20h4v1h-4zM15 20h1v1h-1zM17 20h5v1h-5zM26 20h4v1h-4zM31 20h2v1h-2zM36 20h1v1h-1zM4 21h2v1h-2zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM17 21h2v1h-2zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h2v1h-2zM30 21h2v1h-2zM33 21h2v1h-2zM36 21h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h1v1h-1zM15 22h2v1h-2zM19 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM34 22h1v1h-1zM4 23h2v1h-2zM12 23h2v1h-2zM15 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM24 23h3v1h-3zM28 23h1v1h-1zM31 23h6v1h-6zM4 24h2v1h-2zM8 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM18 24h1v1h-1zM22 24h2v1h-2zM25 24h1v1h-1zM27 24h2v1h-2zM32 24h2v1h-2zM35 24h2v1h-2zM4 25h2v1h-2zM8 25h1v1h-1zM12 25h1v1h-1zM17 25h4v1h-4zM24 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h2v1h-2zM17 26h2v1h-2zM21 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM32 26h4v1h-4zM4 27h1v1h-1zM6 27h4v1h-4zM15 27h1v1h-1zM20 27h1v1h-1zM23 27h4v1h-4zM29 27h1v1h-1zM31 27h1v1h-1zM33 27h4v1h-4zM4 28h1v1h-1zM6 28h2v1h-2zM10 28h1v1h-1zM12 28h2v1h-2zM17 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h6v1h-6zM35 28h2v1h-2zM12 29h1v1h-1zM14 29h2v1h-2zM17 29h1v1h-1zM20 29h5v1h-5zM26 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM4 30h7v1h-7zM15 30h2v1h-2zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h2v1h-2zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM19 31h6v1h-6zM27 31h2v1h-2zM32 31h4v1h-4zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h2v1h-2zM18 32h3v1h-3zM24 32h3v1h-3zM28 32h6v1h-6zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM18 33h2v1h-2zM21 33h2v1h-2zM25 33h1v1h-1zM28 33h2v1h-2zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM16 34h2v1h-2zM19 34h2v1h-2zM22 34h1v1h-1zM24 34h1v1h-1zM27 34h1v1h-1zM30 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h2v1h-2zM16 35h2v1h-2zM19 35h1v1h-1zM25 35h1v1h-1zM27 35h1v1h-1zM29 35h2v1h-2zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM18 36h4v1h-4zM26 36h4v1h-4zM31 36h1v1h-1zM35 36h1v1h-1z" fill="#000"/></svg></div>
+      <p class="qr-url">ali-bozorgmehr.github.io/circuit-timer</p>
+      <button type="button" class="qr-close" id="qrCloseBtn">✕ Close</button>
     </div>
     <script>
       "use strict";
@@ -2697,6 +2727,20 @@
             fallbackCopy();
           }
         });
+      })();
+
+      /* QR code enlarge */
+      (function () {
+        var btn = document.getElementById("qrBtn");
+        var overlay = document.getElementById("qrOverlay");
+        var closeBtn = document.getElementById("qrCloseBtn");
+        if (!btn || !overlay || !closeBtn) return;
+        function openQr() { overlay.hidden = false; document.body.style.overflow = "hidden"; closeBtn.focus(); }
+        function closeQr() { overlay.hidden = true; document.body.style.overflow = ""; btn.focus(); }
+        btn.addEventListener("click", openQr);
+        closeBtn.addEventListener("click", closeQr);
+        overlay.addEventListener("click", function (e) { if (e.target === overlay) closeQr(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) closeQr(); });
       })();
     </script>
   </body>
