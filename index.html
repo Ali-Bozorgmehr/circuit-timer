@@ -305,7 +305,9 @@
           <p class="note">
             Put MP3 files in a <strong>music</strong> folder next to <strong>index.html</strong>
             in your repository — on GitHub the app finds them automatically, no list to
-            maintain. Tracks play shuffled during training. Tap <strong>Test</strong> to
+            maintain. Tracks play shuffled during training, and when all tracks have
+            played the playlist starts again from the beginning — it loops until you
+            stop it. Tap <strong>Test</strong> to
             hear the music here first; tap it again to stop. Previous / Next only change the track name here until Test is playing. Music streams from your
             repository, so it needs internet the first time each track plays. (On other
             hosting, add a <strong>music/manifest.json</strong> listing the file names.)
@@ -391,6 +393,7 @@
             <li><strong>Track name</strong> — the track playing now, or the last track. Before the first track it says “No track yet — tap Test”.</li>
             <li><strong>⏮ Previous track / Next track ⏭</strong> — on the setup screen these only change the track name/selection silently; they never start music. If the Test preview is already playing, they switch the playing track. Previous is grey when there is no earlier track yet.</li>
             <li><strong>▶ Test / ⏹ Stop test</strong> — plays the music here so you can hear it before you start; tap again to stop. If music is Off, Test switches it to Very low and plays.</li>
+            <li><strong>Playlist loop</strong> — tracks play shuffled, and when all tracks have played the playlist starts again from the beginning, in training and in the Test preview. Music only stops when you switch it Off, stop the training, finish, or tap Stop test — never just because the playlist ended. Previous / Next keep working across the loop.</li>
             <li><strong>↻ Refresh track list</strong> — looks again for music files, for example after you add new tracks. Refreshing never starts music.</li>
           </ul>
 
@@ -488,7 +491,7 @@
             <strong>Circuit Timer by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 25 Dec 2026 · No autoplay</span></p>
+          <p class="version-label"><span>Version 25 Dec 2026 · Playlist loop</span></p>
         </footer>
       </main>
     </div>
@@ -1420,7 +1423,10 @@
          falls back to music/manifest.json (["a.mp3", ...] or
          {"tracks": [...]}). Tracks stream from the same site, so internet
          is needed the first time each plays; the browser may cache them.
-         Playback is shuffled, pauses with the timer, fades out at the end,
+         Playback is shuffled and loops forever (when all tracks have
+         played, a new shuffled cycle starts from the beginning; it stops
+         only on Off / Stop / Finish / Stop test), pauses with the timer,
+         fades out at the end,
          and gets out of the voice's way while an announcement plays:
          it dips to 5% (Very low) / 20% (Low) of the set volume, or —
          when the Web Audio gain path is unavailable, which iPhone Safari
@@ -1529,8 +1535,12 @@
       function nextQueuedTrack() {
         if (!music.tracks.length) return null;
         if (!music.queue.length) {
+          /* Every track has played: loop — start again from the
+             beginning with a new shuffled cycle (a single track simply
+             repeats). The playlist never runs out. */
           music.queue = shuffledCopy(music.tracks);
-          /* Never the same track twice in a row across a reshuffle. */
+          /* Never the same track twice in a row across the loop
+             boundary (when there is more than one track). */
           var lastPlayed = music.current ||
             (music.historyIndex >= 0 ? music.history[music.historyIndex] : null);
           if (music.queue.length > 1 && lastPlayed &&
@@ -1680,7 +1690,16 @@
         el.style.display = "none";
         el.addEventListener("ended", function () {
           music.consecutiveErrors = 0;
-          if (canPlayMusic() && status === "running") playNextTrack();
+          /* Playlist loops forever: a finished track always advances to
+             the next one — in a running session and in the setup Test
+             preview alike — and when every track has played,
+             nextQueuedTrack() starts a fresh shuffled cycle from the
+             beginning. canPlayMusic() is the only gate, so music still
+             never sounds on setup without Test, while paused, after
+             Finish, or when switched Off; it stops only on
+             Off / Stop / Finish / Stop test, never because the
+             playlist ended. */
+          if (canPlayMusic()) playNextTrack();
         });
         el.addEventListener("error", function () {
           if (!canPlayMusic() || !music.current) return;
@@ -1901,9 +1920,17 @@
       function playMusicTrack(track, stayPaused) {
         if (!track) return;
         var el = ensureMusicEl();
+        var sameTrackLoaded = musicElHasTrack(track);
         music.current = track;
         music.selectionPending = false;
-        el.src = track.url;
+        if (sameTrackLoaded) {
+          /* Same track again (one-track playlist looping, or Next back
+             to the loaded track): rewind explicitly so it restarts
+             from the beginning instead of staying ended. */
+          try { el.currentTime = 0; } catch (e) { /* not loaded yet */ }
+        } else {
+          el.src = track.url;
+        }
         routeMusicThroughWebAudio(track);
         if (stayPaused && status === "paused") {
           /* Track changed while the timer is paused: load it, stay silent,
