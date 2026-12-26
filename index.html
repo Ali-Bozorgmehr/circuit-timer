@@ -173,8 +173,17 @@
       .qr-overlay .qr-url { margin: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
       .qr-overlay .qr-close { border-radius: 999px; background: #000; color: #fff; padding: 16px 34px; min-height: 58px; font-size: 18px; font-weight: 900; }
 
-      .start-bar { margin-top: 40px; padding: 28px 0 calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); border-top: 2px solid var(--border); }
+      .start-bar { margin-top: 40px; padding: 28px 0 18px; border-top: 2px solid var(--border); }
       .start-btn { width: 100%; min-height: 76px; border-radius: 22px; background: var(--accent); color: #fff; padding: 22px; font-size: 26px; font-weight: 900; box-shadow: 0 8px 30px rgba(255, 107, 0, 0.35); }
+
+      .help-dropdown { margin-top: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; }
+      .help-dropdown > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; padding: 18px 20px; min-height: 62px; font-size: 20px; font-weight: 900; }
+      .help-dropdown > summary::-webkit-details-marker { display: none; }
+      .help-dropdown > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+      .help-chevron { flex: none; color: var(--accent); font-size: 26px; line-height: 1; transition: transform 0.2s ease; }
+      .help-dropdown[open] .help-chevron { transform: rotate(180deg); }
+      .help-dropdown-body { padding: 2px 16px 20px; border-top: 1px solid var(--border); }
+      .help-dropdown-body > .group-sub { margin-top: 14px; }
 
       /* ---- Session ---- */
       #session { display: flex; flex-direction: column; height: 100dvh; }
@@ -231,6 +240,7 @@
       @media (prefers-reduced-motion: reduce) {
         .bar > div { transition: none; }
         button:active { transform: none; }
+        .help-chevron { transition: none; }
       }
     </style>
   </head>
@@ -282,6 +292,25 @@
           <p class="notice" id="notice" role="status"></p>
         </section>
 
+        <section class="group" aria-label="Voice settings">
+          <div class="group-head">
+            <h2 class="group-title">🔊 Voice</h2>
+            <p class="group-sub">Spoken announcements and countdown beeps.</p>
+          </div>
+          <div class="seg full" role="group" aria-label="Voice: On or Off">
+            <button type="button" id="setupVoiceOn" aria-pressed="true">On</button>
+            <button type="button" id="setupVoiceOff" aria-pressed="false">Off</button>
+          </div>
+          <button type="button" class="wide-btn" id="testVoiceBtn">🔊 Test</button>
+          <span class="sub-label" id="langLabel">Language</span>
+          <div class="seg full" role="group" aria-labelledby="langLabel">
+            <button type="button" id="langNl" aria-pressed="true">Nederlands</button>
+            <button type="button" id="langEn" aria-pressed="false">English</button>
+          </div>
+          <p class="warn" id="voiceWarn" hidden></p>
+          <p class="note" id="voiceNote"></p>
+        </section>
+
         <section class="group" aria-label="Music settings">
           <div class="group-head">
             <h2 class="group-title">🎵 Music</h2>
@@ -314,25 +343,6 @@
           </p>
         </section>
 
-        <section class="group" aria-label="Voice settings">
-          <div class="group-head">
-            <h2 class="group-title">🔊 Voice</h2>
-            <p class="group-sub">Spoken announcements and countdown beeps.</p>
-          </div>
-          <div class="seg full" role="group" aria-label="Voice: On or Off">
-            <button type="button" id="setupVoiceOn" aria-pressed="true">On</button>
-            <button type="button" id="setupVoiceOff" aria-pressed="false">Off</button>
-          </div>
-          <button type="button" class="wide-btn" id="testVoiceBtn">🔊 Test</button>
-          <span class="sub-label" id="langLabel">Language</span>
-          <div class="seg full" role="group" aria-labelledby="langLabel">
-            <button type="button" id="langNl" aria-pressed="true">Nederlands</button>
-            <button type="button" id="langEn" aria-pressed="false">English</button>
-          </div>
-          <p class="warn" id="voiceWarn" hidden></p>
-          <p class="note" id="voiceNote"></p>
-        </section>
-
         <section class="group" aria-label="Screen settings">
           <div class="group-head">
             <h2 class="group-title">📱 Screen</h2>
@@ -357,11 +367,14 @@
           </p>
         </section>
 
-        <section class="group" aria-label="Help and share">
-          <div class="group-head">
-            <h2 class="group-title">❓ Help &amp; share</h2>
+        <div class="start-bar">
+          <button type="button" class="start-btn" id="startBtn">▶ Start training</button>
+        </div>
+
+        <details class="help-dropdown" id="helpDropdown">
+          <summary><span>❓ Help &amp; share</span><span class="help-chevron" aria-hidden="true">▾</span></summary>
+          <div class="help-dropdown-body">
             <p class="group-sub">What each button does, and how to install or share this app.</p>
-          </div>
           <div class="qr-box">
             <div class="qr-title">📷 Scan to install</div>
             <p>Show this QR code to someone — they scan it with their phone camera and the app opens. Then they follow the install steps below in this section.</p>
@@ -409,7 +422,8 @@
           <ul>
             <li><strong>Keep screen on during training: On / Off</strong> — On keeps your phone screen awake while you train, so the timer and voice keep going.</li>
             <li><strong>Dim display: On / Off</strong> — makes the training screen very dark to save battery.</li>
-            <li><strong>QR code (Scan to install)</strong> — at the top of this Help &amp; share section, always visible. Tap it to make it big on the screen, so someone next to you can scan it with their phone camera and open the app. Tap ✕ Close to go back.</li>
+            <li><strong>❓ Help &amp; share ▾</strong> — the drop-down menu directly under ▶ Start training. Tap it to open the QR code, install/share steps and this guide; tap it again to close it.</li>
+            <li><strong>QR code (Scan to install)</strong> — inside the ❓ Help &amp; share drop-down, at the top. Tap it to make it big on the screen, so someone next to you can scan it with their phone camera and open the app. Tap ✕ Close to go back.</li>
             <li><strong>Copy link</strong> — copies the app link, so you can paste it in a message and send it to someone.</li>
             <li><strong>▶ Start training</strong> — starts your training with the settings on this screen.</li>
           </ul>
@@ -420,6 +434,7 @@
             <li><strong>▶ Resume session</strong> — only shows at the top of the setup screen when an unfinished training was saved. Tap it to continue that training at the correct round, station and time. If it was running, its clock kept going while the app was closed.</li>
             <li><strong>✕ Discard</strong> — deletes that saved old training, so you can start a new one with ▶ Start training.</li>
             <li>If the old training already finished while the app was closed, it disappears by itself and you just see the setup screen.</li>
+            <li><strong>Updates</strong> — when you open the app, it quietly checks for a newer version and reloads once by itself if there is one. The version at the bottom of the setup screen shows which version you have.</li>
           </ul>
 
           <h3>During training</h3>
@@ -480,18 +495,15 @@
             enable GitHub Pages in your copy, and put your MP3 files in the music folder.
           </p>
         </section>
-        </section>
-
-        <div class="start-bar">
-          <button type="button" class="start-btn" id="startBtn">▶ Start training</button>
-        </div>
+          </div>
+        </details>
 
         <footer class="app-footer">
           <p>
             <strong>Circuit Timer by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 25 Dec 2026 · Playlist loop</span></p>
+          <p class="version-label"><span>Version 26 Dec 2026 · Help dropdown + auto-update</span></p>
         </footer>
       </main>
     </div>
@@ -3196,6 +3208,45 @@
         closeBtn.addEventListener("click", closeQr);
         overlay.addEventListener("click", function (e) { if (e.target === overlay) closeQr(); });
         document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) closeQr(); });
+      })();
+    </script>
+    <script>
+      "use strict";
+      /* Auto-update: on open, quietly fetch this same page fresh
+         (cache-busting query, no-store) and compare its version label
+         with the one running. If the fetched copy is a different
+         (newer) version, reload once so the phone picks it up without
+         reinstalling. A sessionStorage timestamp + target version
+         guard stops reload loops if the cache still serves the old
+         copy. Any failure (offline, file://, blocked) is silent. */
+      (function () {
+        var APP_VERSION = "Version 26 Dec 2026 \u00b7 Help dropdown + auto-update";
+        function check() {
+          try {
+            if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
+            var url = window.location.pathname + "?v=" + Date.now();
+            fetch(url, { cache: "no-store", credentials: "same-origin" })
+              .then(function (r) { return r && r.ok ? r.text() : null; })
+              .then(function (text) {
+                if (!text) return;
+                var m = text.match(/version-label"><span>([^<]+)<\/span>/);
+                if (!m) return;
+                var fetched = m[1].replace(/\s+/g, " ").trim();
+                if (!fetched || fetched === APP_VERSION) return;
+                try {
+                  var key = "circuit-timer-auto-update";
+                  var prev = null;
+                  try { prev = JSON.parse(window.sessionStorage.getItem(key) || "null"); } catch (e) { prev = null; }
+                  if (prev && prev.version === fetched && Date.now() - prev.at < 10 * 60 * 1000) return;
+                  window.sessionStorage.setItem(key, JSON.stringify({ version: fetched, at: Date.now() }));
+                } catch (e) { /* storage unavailable: still reload once below */ }
+                window.location.reload();
+              })
+              .catch(function () { /* offline or blocked: stay silent */ });
+          } catch (e) { /* never break the app for an update check */ }
+        }
+        if (document.readyState === "complete") setTimeout(check, 600);
+        else window.addEventListener("load", function () { setTimeout(check, 600); });
       })();
     </script>
   </body>
