@@ -246,6 +246,8 @@
       .panel-title { margin: 0; font-size: 28px; font-weight: 900; }
       .panel-sub { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--dim); }
       .new-plan-btn { width: 100%; margin-top: 18px; min-height: 68px; border-radius: 20px; background: var(--accent); color: #fff; padding: 18px; font-size: 22px; font-weight: 900; box-shadow: 0 8px 30px rgba(255,107,0,0.35); }
+      /* Plans first, then + New, then backup: no empty gap between them. */
+      #plansNotice:empty { display: none; }
       .empty-note { margin-top: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 18px; text-align: center; font-size: 17px; font-weight: 800; color: var(--dim); line-height: 1.5; }
       .plan-card, .hist-card { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px 16px; }
       .plan-card h3, .hist-card h3 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
@@ -538,7 +540,7 @@
           <ul>
             <li><strong>⏱ Timer / 📋 Circuit plans / 🕘 History</strong> — the three tabs under the app name. Timer is the timer you already know and opens first.</li>
             <li><strong>📋 Circuit plans = your archive</strong> — plans are only an archive of sessions you prepared. They are <strong>not connected to the timer</strong>: a plan never starts the timer, and the timer never writes to History. Use the ⏱ Timer tab on its own, exactly as before.</li>
-            <li><strong>+ New circuit plan</strong> — plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box and an optional note / equipment box under it. Use ↑ ↓ to reorder stations and ✕ to remove one (it asks for confirmation first). Your draft saves automatically while you design.</li>
+            <li><strong>+ New circuit plan</strong> — below your plans on the 📋 Circuit plans tab (your plans come first). Plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box and an optional note / equipment box under it. Use ↑ ↓ to reorder stations and ✕ to remove one (it asks for confirmation first). Your draft saves automatically while you design.</li>
             <li><strong>Superset</strong> — inside a station, tap <strong>＋ Add exercise to this station (superset)</strong> to add a second or third exercise to the same station. They are labelled 3A, 3B, 3C and count as one station. Each superset exercise has its own big box, note and Remove button.</li>
             <li><strong>Save plan</strong> — saves the plan in your archive on this phone (and in auto backup). There is no “get ready” time in a plan.</li>
             <li><strong>↻ Use again</strong> — on an archived plan: makes a copy with today's date (name, gym, stations and supersets copied) and opens it in the editor, so you can change anything before saving it as a new plan. The original plan stays untouched.</li>
@@ -676,8 +678,13 @@
             <h2 class="panel-title">📋 Circuit plans</h2>
             <p class="panel-sub">Your archive of prepared circuit plans. Each plan is a drop-down row — tap it to see the whole plan (view only, nothing to edit by accident), then tap ✎ Edit if you want to change it. Plans are not connected to the timer.</p>
           </div>
-          <button type="button" class="new-plan-btn" id="newPlanBtn">+ New circuit plan</button>
-          <p class="notice" id="plansNotice" role="status"></p>
+          <div class="plan-search-wrap" id="planSearchWrap">
+            <label for="planSearchInput">Search plans</label>
+            <input id="planSearchInput" type="search" autocomplete="off" placeholder="Search by plan name or gym" />
+            <p class="plans-count" id="plansCount" role="status"></p>
+          </div>
+          <div id="plansList"></div>
+
           <div class="draft-banner" id="draftBanner" hidden>
             <p id="draftText"></p>
             <div class="card-actions">
@@ -722,12 +729,8 @@
             <p class="note" style="margin-top:14px;font-size:14px;line-height:1.45;color:var(--dim)">Your draft saves automatically on this phone while you design, so nothing is lost if you close the app.</p>
           </section>
 
-          <div class="plan-search-wrap" id="planSearchWrap">
-            <label for="planSearchInput">Search plans</label>
-            <input id="planSearchInput" type="search" autocomplete="off" placeholder="Search by plan name or gym" />
-            <p class="plans-count" id="plansCount" role="status"></p>
-          </div>
-          <div id="plansList"></div>
+          <button type="button" class="new-plan-btn" id="newPlanBtn">+ New circuit plan</button>
+          <p class="notice" id="plansNotice" role="status"></p>
           <details class="backup-card backup-dropdown" aria-label="Automatic cloud backup">
             <summary>
               <span class="backup-status" id="backupStatusPlans" role="status" aria-live="polite">☁️ Auto backup on · saving…</span>
@@ -779,7 +782,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Backup drop-down</span></p>
+          <p class="version-label"><span>Version 30 Dec 2026 · Plans, then new</span></p>
         </footer>
       </main>
     </div>
@@ -4272,7 +4275,7 @@
           q ? plans.length + " of " + all.length + (all.length === 1 ? " plan" : " plans")
             : all.length + (all.length === 1 ? " plan" : " plans") + " — tap a plan to see it";
         if (!all.length) {
-          host.appendChild(el("div", "empty-note", "No circuit plans yet — tap + New circuit plan"));
+          host.appendChild(el("div", "empty-note", "No circuit plans yet — tap + New circuit plan below"));
           return;
         }
         if (!plans.length) {
