@@ -584,7 +584,7 @@
 
           <h3>During training</h3>
           <ul>
-            <li><strong>Blue round-rest banner</strong> — when a round finishes, the voice says the round is finished and how long the rest is (for example “Eerste ronde klaar! Twee minuten rust”), and a blue banner shows the exact seconds, for example “Eerste ronde klaar! 120 seconden rust”. <strong>Music pauses for the whole rest between rounds</strong> and continues the same track from the same spot when the new round starts. 10 seconds before the new round, the voice says “Maak je klaar voor de volgende ronde!” (English: “Be ready for the next round!”) and the banner shows it too, with beeps in the last 3 seconds.</li>
+            <li><strong>Blue round-rest banner</strong> — when a round finishes, the voice says the round is finished and how long the rest is (for example “Eerste ronde klaar! Twee minuten rust”), and a blue banner shows the same rest in minutes, for example “Eerste ronde klaar! 2 minuten rust” (English: “Round 1 finished! 2 minutes rest”). <strong>Music pauses for the whole rest between rounds</strong> and continues the same track from the same spot when the new round starts. 10 seconds before the new round, the voice says “Maak je klaar voor de volgende ronde!” (English: “Be ready for the next round!”) and the banner shows it too, with beeps in the last 3 seconds.</li>
             <li><strong>❚❚ Pause</strong> — stops the timer for a moment. The button then changes to Resume.</li>
             <li><strong>▶ Resume</strong> — continues the training where you paused it.</li>
             <li><strong>Skip ⏭</strong> — ends this part now and goes to the next part (for example from work to rest).</li>
@@ -765,7 +765,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Plans drop-down + view</span></p>
+          <p class="version-label"><span>Version 30 Dec 2026 · Rest in minutes</span></p>
         </footer>
       </main>
     </div>
@@ -910,16 +910,77 @@
         return list[n - 1] || String(n);
       }
       function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-      function durationPhrase(sec, lang) {
-        var m = Math.floor(sec / 60), s = sec % 60, parts = [];
+      /* Dutch number word up to 99 (één, vijftien, eenentwintig, …),
+         for spoken round-rest lengths without a built-in clip. */
+      function nlNumberWord(n) {
+        if (n >= 1 && n <= 20) return NL_NUMBERS[n - 1];
+        var tens = ["", "", "twintig", "dertig", "veertig", "vijftig",
+          "zestig", "zeventig", "tachtig", "negentig"];
+        var unitPrefix = ["", "eenen", "tweeën", "drieën", "vieren",
+          "vijfen", "zesen", "zevenen", "achten", "negenen"];
+        var t = Math.floor(n / 10), u = n % 10;
+        if (t >= 2 && t <= 9) return u === 0 ? tens[t] : unitPrefix[u] + tens[t];
+        return String(n);
+      }
+      /* Round rest is always announced in MINUTES from 60s up, never as
+         a big seconds number: 120 = "Twee minuten rust." / "2 minutes
+         rest.", 90 = "Anderhalve minuut rust." / "1.5 minutes rest.",
+         75 = "Één minuut en vijftien seconden rust." / "1 minute 15
+         seconds rest.". Under 60s it stays seconds, as before. Dutch
+         values with a built-in clip (60/90/120/180/240/300) play that
+         clip; this text is the Dutch speech fallback for the rest
+         (150, 360, 75, …) and the English spoken text. */
+      var NL_HALF_MINUTE_REST = {
+        90: "anderhalve minuut", 150: "tweeënhalve minuut",
+        210: "drieënhalve minuut", 270: "viereneenhalve minuut",
+        330: "vijfeneenhalve minuut"
+      };
+      function roundRestSpokenText(sec, lang) {
+        var m = Math.floor(sec / 60), s = sec % 60;
         if (lang === "nl") {
-          if (m > 0) parts.push(m + " " + (m === 1 ? "minuut" : "minuten"));
-          if (s > 0) parts.push(s + " " + (s === 1 ? "seconde" : "seconden"));
-          return parts.join(" en ") || "0 seconden";
+          if (sec < 60) {
+            return sec + " " + (sec === 1 ? "seconde" : "seconden") + " rust.";
+          }
+          if (NL_HALF_MINUTE_REST[sec]) return cap(NL_HALF_MINUTE_REST[sec]) + " rust.";
+          var phrase = nlNumberWord(m) + " " + (m === 1 ? "minuut" : "minuten");
+          if (s > 0) {
+            phrase += " en " + nlNumberWord(s) + " " + (s === 1 ? "seconde" : "seconden");
+          }
+          return cap(phrase) + " rust.";
         }
-        if (m > 0) parts.push(m + " " + (m === 1 ? "minute" : "minutes"));
-        if (s > 0) parts.push(s + " " + (s === 1 ? "second" : "seconds"));
-        return parts.join(" ") || "0 seconds";
+        if (sec < 60) {
+          return sec + " " + (sec === 1 ? "second" : "seconds") + " rest.";
+        }
+        if (s === 0 || s === 30) {
+          var v = sec / 60;
+          return v + " " + (v === 1 ? "minute" : "minutes") + " rest.";
+        }
+        return m + " " + (m === 1 ? "minute" : "minutes") + " " +
+          s + " " + (s === 1 ? "second" : "seconds") + " rest.";
+      }
+      /* Same minutes phrasing for the on-screen banner, with digits:
+         "2 minuten rust" / "1,5 minuten rust" / "1.5 minutes rest",
+         "1 minuut en 15 seconden rust" / "45 seconden rust". */
+      function roundRestBannerDuration(sec, lang) {
+        var nl = lang === "nl";
+        var m = Math.floor(sec / 60), s = sec % 60;
+        if (sec < 60) {
+          return sec + " " + (nl
+            ? (sec === 1 ? "seconde" : "seconden") + " rust"
+            : (sec === 1 ? "second" : "seconds") + " rest");
+        }
+        if (s === 0 || s === 30) {
+          var v = sec / 60;
+          var num = nl ? String(v).replace(".", ",") : String(v);
+          return num + " " + (nl
+            ? (v === 1 ? "minuut" : "minuten") + " rust"
+            : (v === 1 ? "minute" : "minutes") + " rest");
+        }
+        return m + " " + (nl
+          ? (m === 1 ? "minuut" : "minuten") + " en " +
+            s + " " + (s === 1 ? "seconde" : "seconden") + " rust"
+          : (m === 1 ? "minute" : "minutes") + " " +
+            s + " " + (s === 1 ? "second" : "seconds") + " rest");
       }
       function buildSteps(cfg) {
         var steps = [], round, station;
@@ -983,10 +1044,10 @@
           if (next.kind === "rest") return nl ? "Klaar! Volgend station!" : "Finish! Next station!";
           if (next.kind === "roundRest") {
             return nl
-              ? cap(ordinal(cur.round, "nl")) + " ronde klaar! " + cfg.roundRestSec +
-                " " + (cfg.roundRestSec === 1 ? "seconde" : "seconden") + " rust."
-              : "Round " + numberWord(cur.round, "en") + " finished! " + cfg.roundRestSec +
-                " " + (cfg.roundRestSec === 1 ? "second" : "seconds") + " rest.";
+              ? cap(ordinal(cur.round, "nl")) + " ronde klaar! " +
+                roundRestSpokenText(cfg.roundRestSec, "nl")
+              : "Round " + cur.round + " finished! " +
+                roundRestSpokenText(cfg.roundRestSec, "en");
           }
           if (next.kind === "work" && next.round > cur.round) {
             return nl
@@ -1014,10 +1075,10 @@
         }
         if (step.kind === "rest") return nl ? "Rust. Volgend station!" : "Rest. Next station!";
         return nl
-          ? cap(ordinal(step.round, "nl")) + " ronde klaar! " + cfg.roundRestSec +
-            " " + (cfg.roundRestSec === 1 ? "seconde" : "seconden") + " rust."
-          : "Round " + numberWord(step.round, "en") + " finished! " + cfg.roundRestSec +
-            " " + (cfg.roundRestSec === 1 ? "second" : "seconds") + " rest.";
+          ? cap(ordinal(step.round, "nl")) + " ronde klaar! " +
+            roundRestSpokenText(cfg.roundRestSec, "nl")
+          : "Round " + step.round + " finished! " +
+            roundRestSpokenText(cfg.roundRestSec, "en");
       }
 
       /* ---------- built-in Dutch voice ----------
@@ -1111,9 +1172,13 @@
           : ttsItem("Ronde " + numberWord(round, "nl") + ". Start!");
       }
       function restItem(sec) {
+        /* Built-in Dutch clip first where one exists (60/90/120/180/
+           240/300 already say minutes, played right after the
+           round-done clip); other lengths use Dutch speech with the
+           same minutes phrasing, never a seconds fallback. */
         var key = "rest_" + sec;
         return NL_CLIP_TEXT[key] ? clipItem(key)
-          : ttsItem(sec + " " + (sec === 1 ? "seconde" : "seconden") + " rust.");
+          : ttsItem(roundRestSpokenText(sec, "nl"));
       }
       function makeAnnouncement(items) {
         return {
@@ -1150,16 +1215,16 @@
            the same pair the transition announcement plays. */
         return makeAnnouncement([roundDoneItem(step.round), restItem(cfg.roundRestSec)]);
       }
-      /* On-screen round-rest announcement with the exact seconds set,
-         even when the Dutch voice clip says it in minutes
-         ("Twee minuten rust" -> banner "120 seconden rust"). */
+      /* On-screen round-rest banner matches the voice: minutes from
+         60s up ("Eerste ronde klaar! 2 minuten rust"), seconds only
+         under 60s. */
       function roundRestBannerText(step, cfg) {
         if (cfg.language === "nl") {
-          return cap(ordinal(step.round, "nl")) + " ronde klaar! " + cfg.roundRestSec +
-            " " + (cfg.roundRestSec === 1 ? "seconde" : "seconden") + " rust";
+          return cap(ordinal(step.round, "nl")) + " ronde klaar! " +
+            roundRestBannerDuration(cfg.roundRestSec, "nl");
         }
-        return "Round " + step.round + " finished! " + cfg.roundRestSec +
-          " " + (cfg.roundRestSec === 1 ? "second" : "seconds") + " rest";
+        return "Round " + step.round + " finished! " +
+          roundRestBannerDuration(cfg.roundRestSec, "en");
       }
       function readyAnnouncement(cfg) {
         return cfg.language === "nl"
@@ -4362,7 +4427,7 @@
          data is never deleted by a failed backup: offline changes stay
          on the phone, marked dirty, and retry when back online. */
       var BACKUP_ENDPOINT = "https://food-log-foods.ali-8fbfaa.workers.dev/circuit-backup";
-      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Plans drop-down + view";
+      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Rest in minutes";
       var backupState = null;      /* {code, enabled, dirty, localUpdatedAt, lastSavedAt, restorePending} */
       var backupTimer = null;
       var backupInFlight = false;
@@ -5111,7 +5176,7 @@
          guard stops reload loops if the cache still serves the old
          copy. Any failure (offline, file://, blocked) is silent. */
       (function () {
-        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Plans drop-down + view";
+        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Rest in minutes";
         function check() {
           try {
             if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
