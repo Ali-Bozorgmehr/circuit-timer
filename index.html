@@ -536,7 +536,7 @@
             <li><strong>Drop-down plans</strong> — each plan is one closed row (name, date, gym, stations). Tap the row to open it and <strong>see</strong> the whole plan — that view is read-only, with no boxes to change by accident. Only one plan opens at a time. Use <strong>Search plans</strong> to find a plan by name or gym.</li>
             <li><strong>✎ Edit / Duplicate / ✕ Delete</strong> — inside an opened plan. Edit opens a separate editor section; Save or Cancel / ← Back returns you to the plan view. Pressing ✕ always asks for confirmation first and names the plan, so nothing is deleted by one wrong tap.</li>
             <li><strong>🕘 History</strong> — which plan was done, on which date, at which gym, newest first. Filter by gym or by plan (each filter works on its own), tap an entry to see its stations and supersets, edit an entry's date or gym, or delete an entry. Editing a plan later never changes old history.</li>
-            <li><strong>☁️ Auto backup</strong> — on the 📋 Circuit plans tab, at the top. It is on automatically: every time you add, edit, use again, duplicate or delete a plan, mark a plan as done, and every history, settings or preset change, is backed up to the cloud about a second later. The status shows “☁️ Auto backup on · saved” with the time, “saving…” while it saves, or “offline — will retry” when there is no internet (your plans stay safe on this phone and the backup retries when you are back online).</li>
+            <li><strong>☁️ Auto backup</strong> — on the 📋 Circuit plans tab, at the bottom, below your plans. It is on automatically: every time you add, edit, use again, duplicate or delete a plan, mark a plan as done, and every history, settings or preset change, is backed up to the cloud about a second later. The status shows “☁️ Auto backup on · saved” with the time, “saving…” while it saves, or “offline — will retry” when there is no internet (your plans stay safe on this phone and the backup retries when you are back online).</li>
             <li><strong>Your backup code + Copy code</strong> — in the ☁️ Auto backup card on the 📋 Circuit plans tab. Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</li>
             <li><strong>Restore from backup</strong> — in the same card: type your backup code and tap Restore from backup. It shows how many plans and history entries the backup has and from when, and asks before it replaces what is on this phone. On a phone with no plans or history yet, your backup is restored automatically when the app opens.</li>
             <li><strong>Turn off auto backup / Delete cloud backup</strong> — in the same card. Turn off stops the automatic cloud saving (your plans stay on this phone); Delete cloud backup removes the cloud copy and turns auto backup off.</li>
@@ -610,7 +610,7 @@
         <section class="install" aria-label="Backup circuit plans and history">
           <div class="title">☁️ Auto backup + backup file</div>
           <p class="backup-status" id="backupStatusHelp" role="status" aria-live="polite">☁️ Auto backup on · saving…</p>
-          <p>Your plans, history, settings and presets are <strong>backed up automatically</strong> to the cloud after every change. Your backup code, Restore, Turn off and Delete cloud backup are in the <strong>☁️ Auto backup</strong> card at the top of the <strong>📋 Circuit plans</strong> tab — save that code somewhere safe (Notes), so you can restore on any phone, even if this icon is deleted.</p>
+          <p>Your plans, history, settings and presets are <strong>backed up automatically</strong> to the cloud after every change. Your backup code, Restore, Turn off and Delete cloud backup are in the <strong>☁️ Auto backup</strong> card at the bottom of the <strong>📋 Circuit plans</strong> tab, below your plans — save that code somewhere safe (Notes), so you can restore on any phone, even if this icon is deleted.</p>
           <p>As an extra, Export makes one backup file you can keep; Import reads that file back and merges it with what is here.</p>
           <div class="copy-row">
             <button type="button" class="copy-btn" id="exportBackupBtn">⬇ Export backup</button>
@@ -666,27 +666,6 @@
             <h2 class="panel-title">📋 Circuit plans</h2>
             <p class="panel-sub">Your archive of prepared circuit plans. Each plan is a drop-down row — tap it to see the whole plan (view only, nothing to edit by accident), then tap ✎ Edit if you want to change it. Plans are not connected to the timer.</p>
           </div>
-          <section class="backup-card" aria-label="Automatic cloud backup">
-            <h3>☁️ Auto backup</h3>
-            <p class="backup-status" id="backupStatusPlans" role="status" aria-live="polite">☁️ Auto backup on · saving…</p>
-            <p class="card-meta">Every plan you add, edit, use again, duplicate or delete — and every history, settings and preset change — is backed up automatically, so you never lose it.</p>
-            <p class="sub-label" style="margin-top:16px">Your backup code</p>
-            <p class="backup-code" id="backupCodeText">…</p>
-            <p class="backup-warn">⚠️ Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</p>
-            <div class="card-actions">
-              <button type="button" class="copy-code" id="copyBackupCodeBtn">Copy code</button>
-            </div>
-            <div class="plan-field">
-              <label for="restoreCodeInput">Restore on this phone — type your backup code</label>
-              <input id="restoreCodeInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-123456" />
-            </div>
-            <div class="card-actions">
-              <button type="button" class="restore-btn" id="restoreBackupBtn">Restore from backup</button>
-              <button type="button" id="toggleAutoBackupBtn">Turn off auto backup</button>
-              <button type="button" class="danger" id="deleteCloudBackupBtn">Delete cloud backup</button>
-            </div>
-            <p class="backup-msg" id="backupCardMsg" role="status" aria-live="polite"></p>
-          </section>
           <button type="button" class="new-plan-btn" id="newPlanBtn">+ New circuit plan</button>
           <p class="notice" id="plansNotice" role="status"></p>
           <div class="draft-banner" id="draftBanner" hidden>
@@ -739,6 +718,27 @@
             <p class="plans-count" id="plansCount" role="status"></p>
           </div>
           <div id="plansList"></div>
+          <section class="backup-card" aria-label="Automatic cloud backup">
+            <h3>☁️ Auto backup</h3>
+            <p class="backup-status" id="backupStatusPlans" role="status" aria-live="polite">☁️ Auto backup on · saving…</p>
+            <p class="card-meta">Every plan you add, edit, use again, duplicate or delete — and every history, settings and preset change — is backed up automatically, so you never lose it.</p>
+            <p class="sub-label" style="margin-top:16px">Your backup code</p>
+            <p class="backup-code" id="backupCodeText">…</p>
+            <p class="backup-warn">⚠️ Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</p>
+            <div class="card-actions">
+              <button type="button" class="copy-code" id="copyBackupCodeBtn">Copy code</button>
+            </div>
+            <div class="plan-field">
+              <label for="restoreCodeInput">Restore on this phone — type your backup code</label>
+              <input id="restoreCodeInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-123456" />
+            </div>
+            <div class="card-actions">
+              <button type="button" class="restore-btn" id="restoreBackupBtn">Restore from backup</button>
+              <button type="button" id="toggleAutoBackupBtn">Turn off auto backup</button>
+              <button type="button" class="danger" id="deleteCloudBackupBtn">Delete cloud backup</button>
+            </div>
+            <p class="backup-msg" id="backupCardMsg" role="status" aria-live="polite"></p>
+          </section>
         </section>
 
         <section id="historyPanel" role="tabpanel" aria-labelledby="tabHistory" hidden>
@@ -765,7 +765,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Rest voice every time</span></p>
+          <p class="version-label"><span>Version 30 Dec 2026 · Plans first</span></p>
         </footer>
       </main>
     </div>
@@ -4560,7 +4560,7 @@
          data is never deleted by a failed backup: offline changes stay
          on the phone, marked dirty, and retry when back online. */
       var BACKUP_ENDPOINT = "https://food-log-foods.ali-8fbfaa.workers.dev/circuit-backup";
-      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Rest voice every time";
+      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Plans first";
       var backupState = null;      /* {code, enabled, dirty, localUpdatedAt, lastSavedAt, restorePending} */
       var backupTimer = null;
       var backupInFlight = false;
@@ -5315,7 +5315,7 @@
          guard stops reload loops if the cache still serves the old
          copy. Any failure (offline, file://, blocked) is silent. */
       (function () {
-        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Rest voice every time";
+        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Plans first";
         function check() {
           try {
             if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
