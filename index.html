@@ -283,6 +283,16 @@
       .designer-total { margin: 20px 0 0; text-align: center; font-size: 19px; font-weight: 900; }
       .designer-total span { color: var(--accent); }
       .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+      .backup-card { margin-top: 18px; background: var(--surface); border: 2px solid var(--green); border-radius: 22px; padding: 18px 16px; }
+      .backup-card h3 { margin: 0; font-size: 22px; font-weight: 900; }
+      .backup-status { margin: 10px 0 0; font-size: 17px; font-weight: 900; color: var(--green); overflow-wrap: anywhere; }
+      .backup-status.offline { color: var(--amber); }
+      .backup-status.off { color: var(--dim); }
+      .backup-code { margin: 12px 0 0; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 19px; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+      .backup-warn { margin: 12px 0 0; font-size: 15px; line-height: 1.5; font-weight: 800; color: var(--amber); }
+      .backup-card .card-actions button.copy-code { background: var(--accent); color: #fff; }
+      .backup-card .card-actions button.restore-btn { background: var(--green); color: #04150a; }
+      .backup-msg { margin: 12px 0 0; font-size: 15px; line-height: 1.5; font-weight: 800; color: var(--green); overflow-wrap: anywhere; }
       .filter-field label { display: block; font-size: 14px; font-weight: 800; color: var(--dim); margin-bottom: 8px; }
       .hist-tap { width: 100%; text-align: left; padding: 0; min-height: 0; }
       .confirm-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -473,7 +483,11 @@
             <li><strong>▶ Start this plan</strong> — on a saved plan: loads its stations and times into the timer and starts. During training you see the plan name and the current station name big on screen, and the next station during rest. Voice, beeps and music work exactly as before.</li>
             <li><strong>Edit / Duplicate / Delete</strong> — on a saved plan. Delete asks first and names the plan.</li>
             <li><strong>🕘 History</strong> — every started plan is logged automatically with date, time, plan name and gym, and marked finished or stopped. Plain timer sessions are logged as “Timer (no plan)”. Filter by gym or by plan (each filter works on its own), tap an entry to see its stations, or delete an entry. Editing a plan later never changes old history.</li>
-            <li><strong>Backup plans &amp; history</strong> — in this Help &amp; share menu below: Export downloads one backup file with your plans and history; Import reads it back (for example on a new phone). Do an export before removing the Home Screen icon — removing it can delete the app data on iPhone.</li>
+            <li><strong>☁️ Auto backup</strong> — on the 📋 Circuit plans tab, at the top. It is on automatically: every time you add, edit, duplicate or delete a plan, and every history, settings or preset change, is backed up to the cloud about a second later. The status shows “☁️ Auto backup on · saved” with the time, “saving…” while it saves, or “offline — will retry” when there is no internet (your plans stay safe on this phone and the backup retries when you are back online).</li>
+            <li><strong>Your backup code + Copy code</strong> — in the ☁️ Auto backup card on the 📋 Circuit plans tab. Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</li>
+            <li><strong>Restore from backup</strong> — in the same card: type your backup code and tap Restore from backup. It shows how many plans and history entries the backup has and from when, and asks before it replaces what is on this phone. On a phone with no plans or history yet, your backup is restored automatically when the app opens.</li>
+            <li><strong>Turn off auto backup / Delete cloud backup</strong> — in the same card. Turn off stops the automatic cloud saving (your plans stay on this phone); Delete cloud backup removes the cloud copy and turns auto backup off.</li>
+            <li><strong>Backup file (Export / Import)</strong> — in this Help &amp; share menu below, as an extra: Export downloads one backup file with your plans and history; Import reads it back.</li>
           </ul>
 
           <h3>Setup screen — music</h3>
@@ -541,8 +555,10 @@
 
 
         <section class="install" aria-label="Backup circuit plans and history">
-          <div class="title">💾 Backup plans &amp; history</div>
-          <p>Your circuit plans and history save on <strong>this phone</strong>. Export makes one backup file you can keep or move to another phone; Import reads that file back and merges it with what is here.</p>
+          <div class="title">☁️ Auto backup + backup file</div>
+          <p class="backup-status" id="backupStatusHelp" role="status" aria-live="polite">☁️ Auto backup on · saving…</p>
+          <p>Your plans, history, settings and presets are <strong>backed up automatically</strong> to the cloud after every change. Your backup code, Restore, Turn off and Delete cloud backup are in the <strong>☁️ Auto backup</strong> card at the top of the <strong>📋 Circuit plans</strong> tab — save that code somewhere safe (Notes), so you can restore on any phone, even if this icon is deleted.</p>
+          <p>As an extra, Export makes one backup file you can keep; Import reads that file back and merges it with what is here.</p>
           <div class="copy-row">
             <button type="button" class="copy-btn" id="exportBackupBtn">⬇ Export backup</button>
             <button type="button" class="copy-btn" id="importBackupBtn">⬆ Import backup</button>
@@ -567,7 +583,8 @@
             Then tap the Circuit Coach by Ali icon on your Home Screen — it opens
             full-screen, like a normal app. Your settings, presets, circuit plans and history save on
             <strong>your own device and browser</strong>, so each person keeps their
-            own. When the app is updated, you get the new version automatically the
+            own, and they are also <strong>backed up automatically</strong> to the cloud under your
+            personal backup code (see the 📋 Circuit plans tab). When the app is updated, you get the new version automatically the
             next time you open it — nothing to reinstall.
           </p>
           <p>
@@ -596,6 +613,27 @@
             <h2 class="panel-title">📋 Circuit plans</h2>
             <p class="panel-sub">Design a circuit session with its own stations, plan name and gym. The date is attached automatically. Tap ▶ Start this plan and the timer runs with your station names on screen.</p>
           </div>
+          <section class="backup-card" aria-label="Automatic cloud backup">
+            <h3>☁️ Auto backup</h3>
+            <p class="backup-status" id="backupStatusPlans" role="status" aria-live="polite">☁️ Auto backup on · saving…</p>
+            <p class="card-meta">Every plan you add, edit, duplicate or delete — and every history, settings and preset change — is backed up automatically, so you never lose it.</p>
+            <p class="sub-label" style="margin-top:16px">Your backup code</p>
+            <p class="backup-code" id="backupCodeText">…</p>
+            <p class="backup-warn">⚠️ Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</p>
+            <div class="card-actions">
+              <button type="button" class="copy-code" id="copyBackupCodeBtn">Copy code</button>
+            </div>
+            <div class="plan-field">
+              <label for="restoreCodeInput">Restore on this phone — type your backup code</label>
+              <input id="restoreCodeInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-123456" />
+            </div>
+            <div class="card-actions">
+              <button type="button" class="restore-btn" id="restoreBackupBtn">Restore from backup</button>
+              <button type="button" id="toggleAutoBackupBtn">Turn off auto backup</button>
+              <button type="button" class="danger" id="deleteCloudBackupBtn">Delete cloud backup</button>
+            </div>
+            <p class="backup-msg" id="backupCardMsg" role="status" aria-live="polite"></p>
+          </section>
           <button type="button" class="new-plan-btn" id="newPlanBtn">+ New circuit plan</button>
           <p class="notice" id="plansNotice" role="status"></p>
           <div class="draft-banner" id="draftBanner" hidden>
@@ -668,7 +706,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Circuit Coach — plans + History</span></p>
+          <p class="version-label"><span>Version 30 Dec 2026 · Auto backup</span></p>
         </footer>
       </main>
     </div>
@@ -798,6 +836,7 @@
       var PLANS_KEY = "circuit-coach-plans-v1";
       var HISTORY_KEY = "circuit-coach-history-v1";
       var DRAFT_KEY = "circuit-coach-plan-draft-v1";
+      var BACKUP_KEY = "circuit-coach-auto-backup-v1";
 
       var NL_ORDINALS = ["eerste","tweede","derde","vierde","vijfde","zesde","zevende","achtste","negende","tiende","elfde","twaalfde","dertiende","veertiende","vijftiende","zestiende","zeventiende","achttiende","negentiende","twintigste"];
       var NL_NUMBERS = ["één","twee","drie","vier","vijf","zes","zeven","acht","negen","tien","elf","twaalf","dertien","veertien","vijftien","zestien","zeventien","achttien","negentien","twintig"];
@@ -1164,12 +1203,13 @@
       }
       var saveSettingsTimer = null;
       function saveSettingsSoon() {
+        scheduleAutoBackup();
         if (saveSettingsTimer) clearTimeout(saveSettingsTimer);
         saveSettingsTimer = setTimeout(function () {
           storageSet(SETTINGS_KEY, { config: config, activePresetId: activePresetId });
         }, 300);
       }
-      function savePresets() { storageSet(PRESETS_KEY, presets); }
+      function savePresets() { storageSet(PRESETS_KEY, presets); scheduleAutoBackup(); }
       function persistSession(st) {
         /* A finished session is never saved: the next launch must land on
            a clean setup screen with no Resume banner. */
@@ -3523,8 +3563,8 @@
           plan.restSec + "s move · " + plan.roundRestSec + "s between rounds · total " +
           formatClock(totalSeconds(planConfig(plan)));
       }
-      function saveCircuitPlans() { storageSet(PLANS_KEY, circuitPlans); }
-      function saveHistory() { storageSet(HISTORY_KEY, historyEntries); }
+      function saveCircuitPlans() { storageSet(PLANS_KEY, circuitPlans); scheduleAutoBackup(); }
+      function saveHistory() { storageSet(HISTORY_KEY, historyEntries); scheduleAutoBackup(); }
       function sortedPlans() {
         return circuitPlans.slice().sort(function (a, b) {
           return String(b.createdAt).localeCompare(String(a.createdAt));
@@ -3991,7 +4031,426 @@
         });
       }
 
-      /* ---------- backup export / import ---------- */
+      /* ---------- automatic cloud backup ----------
+         Plans, history, settings and presets are backed up automatically
+         (debounced ~1s) after every change, under a personal backup code
+         generated on this device. The code is sent only as the
+         x-sync-code header to this one endpoint, nowhere else. Music
+         files are not backed up (they live in the repository). Local
+         data is never deleted by a failed backup: offline changes stay
+         on the phone, marked dirty, and retry when back online. */
+      var BACKUP_ENDPOINT = "https://food-log-foods.ali-8fbfaa.workers.dev/circuit-backup";
+      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Auto backup";
+      var backupState = null;      /* {code, enabled, dirty, localUpdatedAt, lastSavedAt, restorePending} */
+      var backupTimer = null;
+      var backupInFlight = false;
+      var backupAgain = false;
+      var backupApplying = false;
+      var backupUiState = "saving"; /* saving | saved | offline | off | checking */
+
+      function generateBackupCode() {
+        var words = ["apple","river","tiger","ocean","mountain","garden","silver","golden",
+          "winter","summer","forest","desert","island","bridge","castle","dragon",
+          "eagle","falcon","harbor","jungle","kitten","lemon","marble","needle",
+          "orange","pencil","quartz","rabbit","sunset","tulip","umbrella","valley",
+          "walnut","yellow","zebra","anchor","basket","candle","dolphin","emerald",
+          "feather","guitar","hammer","ivory","jacket","kettle","ladder","magnet",
+          "notebook","orchard","penguin","rocket","saddle","temple","velvet","window",
+          "banana","cactus","diamond","engine","flamingo","glacier","honey","inkwell",
+          "jasmine","koala","lantern","meadow","nectar","onyx","peacock","quilt",
+          "rainbow","saffron","tornado","unicorn","violet","waterfall","yonder","zephyr",
+          "almond","breeze","cobalt","dune","ember","frost","granite","horizon",
+          "iris","juniper","karma","lagoon","mosaic","nomad","opal","pepper"];
+        function pick(max) {
+          try {
+            if (window.crypto && window.crypto.getRandomValues) {
+              var buf = new Uint32Array(1);
+              window.crypto.getRandomValues(buf);
+              return buf[0] % max;
+            }
+          } catch (e) { /* fall through to Math.random */ }
+          return Math.floor(Math.random() * max);
+        }
+        var parts = [], i, word;
+        for (i = 0; i < 4; i++) {
+          do { word = words[pick(words.length)]; } while (parts.indexOf(word) >= 0);
+          parts.push(word);
+        }
+        parts.push(String(100000 + pick(900000)));
+        return parts.join("-");
+      }
+      function normalizeBackupCode(raw) {
+        return String(raw || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+      }
+      function validBackupCode(code) {
+        return typeof code === "string" && code.length >= 12 && code.length <= 80;
+      }
+      function persistBackupState() {
+        if (backupState) storageSet(BACKUP_KEY, backupState);
+      }
+      function backupStatusText() {
+        if (!backupState || !backupState.enabled) return "☁️ Auto backup off";
+        if (backupUiState === "offline") return "☁️ Auto backup on · offline — will retry";
+        if (backupUiState === "checking") return "☁️ Auto backup on · checking backup…";
+        if (backupUiState === "saved" && backupState.lastSavedAt) {
+          var d = new Date(backupState.lastSavedAt);
+          if (!isNaN(d.getTime())) {
+            return "☁️ Auto backup on · saved " +
+              d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+          }
+        }
+        return "☁️ Auto backup on · saving…";
+      }
+      function renderBackupUI() {
+        var text = backupStatusText();
+        var cls = "backup-status" +
+          (!backupState || !backupState.enabled ? " off" :
+           backupUiState === "offline" ? " offline" : "");
+        ["backupStatusPlans", "backupStatusHelp"].forEach(function (id) {
+          var node = $(id);
+          if (node) { node.textContent = text; node.className = cls; }
+        });
+        var codeNode = $("backupCodeText");
+        if (codeNode) codeNode.textContent = backupState ? backupState.code : "…";
+        var toggle = $("toggleAutoBackupBtn");
+        if (toggle) {
+          toggle.textContent = backupState && backupState.enabled
+            ? "Turn off auto backup" : "Turn on auto backup";
+        }
+      }
+      function backupCardMsg(text) {
+        var node = $("backupCardMsg");
+        if (node) node.textContent = text || "";
+      }
+      function normalizeTimestamp(v) {
+        if (v == null) return null;
+        var d = new Date(v);
+        return isNaN(d.getTime()) ? null : d.toISOString();
+      }
+      function localIsEmpty() {
+        return circuitPlans.length === 0 && historyEntries.length === 0;
+      }
+      function scheduleAutoBackup() {
+        if (backupApplying || !backupState || !backupState.enabled) return;
+        backupState.dirty = true;
+        backupState.localUpdatedAt = new Date().toISOString();
+        persistBackupState();
+        if (backupUiState !== "checking") backupUiState = "saving";
+        renderBackupUI();
+        if (backupTimer) clearTimeout(backupTimer);
+        backupTimer = setTimeout(flushAutoBackup, 1000);
+      }
+      function backupPayload() {
+        return {
+          app: "circuit-coach",
+          version: BACKUP_VERSION_LABEL,
+          updated_at: backupState.localUpdatedAt || new Date().toISOString(),
+          plans: circuitPlans,
+          history: historyEntries,
+          settings: { config: config, activePresetId: activePresetId },
+          presets: presets
+        };
+      }
+      function flushAutoBackup() {
+        if (!backupState || !backupState.enabled) return;
+        if (backupInFlight) { backupAgain = true; return; }
+        if (backupState.restorePending) { attemptAutoRestore(); return; }
+        if (!window.fetch) { backupUiState = "offline"; renderBackupUI(); return; }
+        backupInFlight = true;
+        backupUiState = "saving";
+        renderBackupUI();
+        fetch(BACKUP_ENDPOINT, {
+          method: "PUT",
+          cache: "no-store",
+          headers: { "x-sync-code": backupState.code, "Content-Type": "application/json" },
+          body: JSON.stringify(backupPayload())
+        }).then(function (res) {
+          if (!res.ok) throw new Error("backup failed " + res.status);
+          return res.json().catch(function () { return null; });
+        }).then(function (body) {
+          backupInFlight = false;
+          backupState.dirty = false;
+          backupState.lastSavedAt = normalizeTimestamp(body && body.updated_at) || new Date().toISOString();
+          persistBackupState();
+          backupUiState = "saved";
+          renderBackupUI();
+          if (backupAgain) { backupAgain = false; scheduleAutoBackup(); }
+        }).catch(function () {
+          /* Offline or server error: local data stays untouched and
+             dirty, so the next change or reconnect retries the save. */
+          backupInFlight = false;
+          backupAgain = false;
+          backupUiState = "offline";
+          renderBackupUI();
+        });
+      }
+      function fetchCloudBackup(code) {
+        return fetch(BACKUP_ENDPOINT, {
+          method: "GET",
+          cache: "no-store",
+          headers: { "x-sync-code": code }
+        }).then(function (res) {
+          if (res.status === 404) return null;
+          if (!res.ok) throw new Error("restore failed " + res.status);
+          return res.json();
+        }).then(function (body) {
+          if (!body) return null;
+          var data = body.data && typeof body.data === "object" ? body.data : body;
+          return { data: data, updatedAt: normalizeTimestamp(body.updated_at) || normalizeTimestamp(data.updated_at) };
+        });
+      }
+      function sanitizePresetList(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(function (p) { return p && p.id && p.name; }).map(function (p) {
+          var c = sanitizeConfig(p);
+          return {
+            id: p.id, name: String(p.name), stations: c.stations, workSec: c.workSec,
+            restSec: c.restSec, rounds: c.rounds, roundRestSec: c.roundRestSec,
+            prepSec: c.prepSec, language: c.language, musicMode: c.musicMode,
+            voiceOn: c.voiceOn
+          };
+        });
+      }
+      function applyCloudBackup(data) {
+        backupApplying = true;
+        try {
+          circuitPlans = (Array.isArray(data.plans) ? data.plans : [])
+            .map(sanitizePlan).filter(Boolean);
+          historyEntries = (Array.isArray(data.history) ? data.history : [])
+            .map(sanitizeHistoryEntry).filter(Boolean);
+          historyEntries.sort(function (a, b) {
+            return String(b.startedAt).localeCompare(String(a.startedAt));
+          });
+          if (data.settings && data.settings.config) {
+            config = sanitizeConfig(data.settings.config);
+            activePresetId = data.settings.activePresetId || null;
+          }
+          if (Array.isArray(data.presets)) presets = sanitizePresetList(data.presets);
+          storageSet(PLANS_KEY, circuitPlans);
+          storageSet(HISTORY_KEY, historyEntries);
+          storageSet(SETTINGS_KEY, { config: config, activePresetId: activePresetId });
+          storageSet(PRESETS_KEY, presets);
+          histGymFilter = ""; histPlanFilter = ""; expandedHistoryId = null;
+          syncFieldInputs();
+          renderSetup();
+          renderPlans();
+          renderHistory();
+        } finally {
+          backupApplying = false;
+        }
+      }
+      /* On open with no local plans/history and an existing code, the
+         cloud copy comes back by itself. While that check is pending
+         (e.g. offline), no empty local state is ever uploaded over it. */
+      function attemptAutoRestore() {
+        if (!backupState || !backupState.enabled || backupInFlight) return;
+        if (!window.fetch) { backupUiState = "offline"; renderBackupUI(); return; }
+        backupInFlight = true;
+        backupUiState = "checking";
+        renderBackupUI();
+        fetchCloudBackup(backupState.code).then(function (result) {
+          backupInFlight = false;
+          backupState.restorePending = false;
+          if (!result || !result.data) {
+            /* No cloud backup yet for this code: save what is here. */
+            backupState.dirty = true;
+            persistBackupState();
+            flushAutoBackup();
+            return;
+          }
+          if (localIsEmpty()) {
+            applyCloudBackup(result.data);
+            backupState.dirty = false;
+            backupState.lastSavedAt = result.updatedAt || new Date().toISOString();
+            backupState.localUpdatedAt = backupState.lastSavedAt;
+            persistBackupState();
+            backupUiState = "saved";
+            renderBackupUI();
+            $("plansNotice").textContent = "☁️ Restored from auto backup: " +
+              circuitPlans.length + " plans, " + historyEntries.length + " history entries.";
+          } else {
+            /* Local data appeared meanwhile: never overwrite it. */
+            persistBackupState();
+            if (backupState.dirty) flushAutoBackup();
+            else { backupUiState = "saved"; renderBackupUI(); }
+          }
+          if (backupAgain) { backupAgain = false; scheduleAutoBackup(); }
+        }).catch(function () {
+          backupInFlight = false;
+          backupAgain = false;
+          backupUiState = "offline"; /* restorePending stays: retry on reconnect */
+          renderBackupUI();
+        });
+      }
+      function initAutoBackup() {
+        var saved = storageGet(BACKUP_KEY);
+        var existed = saved && validBackupCode(saved.code);
+        if (!existed) {
+          /* First open: create the code and turn auto backup on. This
+             also backs up plans that already exist on this phone. */
+          backupState = {
+            code: generateBackupCode(), enabled: true, dirty: true,
+            localUpdatedAt: new Date().toISOString(), lastSavedAt: null,
+            restorePending: false
+          };
+          persistBackupState();
+          backupUiState = "saving";
+          renderBackupUI();
+          scheduleAutoBackup();
+          return;
+        }
+        backupState = {
+          code: saved.code,
+          enabled: saved.enabled !== false,
+          dirty: saved.dirty === true,
+          localUpdatedAt: saved.localUpdatedAt || null,
+          lastSavedAt: saved.lastSavedAt || null,
+          restorePending: saved.restorePending === true
+        };
+        if (!backupState.enabled) {
+          backupUiState = "off";
+          renderBackupUI();
+          return;
+        }
+        if (backupState.restorePending || (localIsEmpty() && !backupState.dirty)) {
+          backupState.restorePending = true;
+          persistBackupState();
+          attemptAutoRestore();
+        } else if (backupState.dirty || !backupState.lastSavedAt) {
+          scheduleAutoBackup(); /* local is newer than the cloud copy */
+        } else {
+          backupUiState = "saved";
+          renderBackupUI();
+        }
+      }
+      function copyBackupCode() {
+        if (!backupState) return;
+        var code = backupState.code;
+        function done(ok) {
+          backupCardMsg(ok
+            ? "✓ Code copied — paste it somewhere safe, like Notes."
+            : "Copy this code: " + code);
+        }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = code;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, code.length);
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          done(ok);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () { done(true); }, fallback);
+        } else {
+          fallback();
+        }
+      }
+      function restoreFromBackup() {
+        var code = normalizeBackupCode($("restoreCodeInput").value) ||
+          (backupState ? backupState.code : "");
+        if (!validBackupCode(code)) {
+          backupCardMsg("Type your backup code first (for example word-word-word-word-123456).");
+          $("restoreCodeInput").focus();
+          return;
+        }
+        backupCardMsg("Checking backup…");
+        fetchCloudBackup(code).then(function (result) {
+          if (!result || !result.data) {
+            backupCardMsg("No backup found for that code. Check the code and try again.");
+            return;
+          }
+          var data = result.data;
+          var inPlans = Array.isArray(data.plans) ? data.plans.length : 0;
+          var inHistory = Array.isArray(data.history) ? data.history.length : 0;
+          var when = result.updatedAt ? formatDateTime(result.updatedAt) : "an unknown date";
+          showConfirm("Restore from backup?",
+            "The backup from " + when + " has " + inPlans + " plans and " +
+            inHistory + " history entries. This replaces the " + circuitPlans.length +
+            " plans and " + historyEntries.length + " history entries on this phone.",
+            "Restore", function () {
+              applyCloudBackup(data);
+              backupState = {
+                code: code, enabled: true, dirty: false,
+                localUpdatedAt: result.updatedAt || new Date().toISOString(),
+                lastSavedAt: result.updatedAt || new Date().toISOString(),
+                restorePending: false
+              };
+              persistBackupState();
+              backupUiState = "saved";
+              renderBackupUI();
+              $("restoreCodeInput").value = "";
+              backupCardMsg("✓ Restored " + circuitPlans.length + " plans and " +
+                historyEntries.length + " history entries. Auto backup is on with this code.");
+              $("plansNotice").textContent = "☁️ Restored from backup.";
+            });
+          backupCardMsg("");
+        }).catch(function () {
+          backupCardMsg("Could not reach the backup — check your internet and try again. Nothing on this phone was changed.");
+        });
+      }
+      function toggleAutoBackup() {
+        if (!backupState) return;
+        if (backupState.enabled) {
+          backupState.enabled = false;
+          if (backupTimer) clearTimeout(backupTimer);
+          persistBackupState();
+          backupUiState = "off";
+          renderBackupUI();
+          backupCardMsg("Auto backup is off. Your plans stay on this phone; the cloud copy stays as it was.");
+        } else {
+          backupState.enabled = true;
+          persistBackupState();
+          backupCardMsg("Auto backup is on again — saving now…");
+          scheduleAutoBackup();
+        }
+      }
+      function deleteCloudBackup() {
+        if (!backupState) return;
+        showConfirm("Delete cloud backup?",
+          "This deletes the cloud copy of your plans, history, settings and presets, " +
+          "and turns auto backup off. Everything on this phone stays.",
+          "Delete cloud backup", function () {
+            backupCardMsg("Deleting cloud backup…");
+            fetch(BACKUP_ENDPOINT, {
+              method: "DELETE",
+              cache: "no-store",
+              headers: { "x-sync-code": backupState.code }
+            }).then(function (res) {
+              if (!res.ok && res.status !== 404) throw new Error("delete failed " + res.status);
+              backupState.enabled = false;
+              backupState.dirty = false;
+              backupState.restorePending = false;
+              backupState.lastSavedAt = null;
+              if (backupTimer) clearTimeout(backupTimer);
+              persistBackupState();
+              backupUiState = "off";
+              renderBackupUI();
+              backupCardMsg("✓ Cloud backup deleted and auto backup turned off. Your plans on this phone are untouched.");
+            }).catch(function () {
+              backupCardMsg("Could not delete the cloud backup — check your internet and try again.");
+            });
+          });
+      }
+      function wireAutoBackup() {
+        $("copyBackupCodeBtn").addEventListener("click", copyBackupCode);
+        $("restoreBackupBtn").addEventListener("click", restoreFromBackup);
+        $("toggleAutoBackupBtn").addEventListener("click", toggleAutoBackup);
+        $("deleteCloudBackupBtn").addEventListener("click", deleteCloudBackup);
+        window.addEventListener("online", function () {
+          if (backupState && backupState.enabled &&
+              (backupState.restorePending || backupState.dirty)) {
+            flushAutoBackup();
+          }
+        });
+      }
+
+      /* ---------- backup file export / import (extra) ---------- */
       function exportBackup() {
         var data = {
           app: "Circuit Coach by Ali", kind: "circuit-plans-history-backup",
@@ -4047,6 +4506,7 @@
       }
 
       function wireTabsPlansHistory() {
+        wireAutoBackup();
         $("tabTimer").addEventListener("click", function () { switchTab("timer"); });
         $("tabPlans").addEventListener("click", function () { switchTab("plans"); });
         $("tabHistory").addEventListener("click", function () { switchTab("history"); });
@@ -4256,6 +4716,7 @@
       showView("setup"); /* fresh launch: setup, silent (enforced in showView) */
       maybeDiscoverMusic(); /* track discovery only; completion never plays */
       checkSavedSessionOnLaunch();
+      initAutoBackup();
     </script>
     <script>
       "use strict";
@@ -4319,7 +4780,7 @@
          guard stops reload loops if the cache still serves the old
          copy. Any failure (offline, file://, blocked) is silent. */
       (function () {
-        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Circuit Coach \u2014 plans + History";
+        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Auto backup";
         function check() {
           try {
             if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
