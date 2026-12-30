@@ -304,6 +304,27 @@
       .exercise-note-input { width: 100%; min-height: 52px; margin-top: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); padding: 12px 16px; font-size: 16px; font-weight: 700; outline: none; }
       .exercise-input:focus, .exercise-note-input:focus { outline: 2px solid var(--accent); }
       .exercise-input::placeholder, .exercise-note-input::placeholder { color: var(--dim); }
+      /* Instrument + weight / band color, per exercise */
+      .last-time { margin: 8px 2px 0; font-size: 15px; line-height: 1.45; font-weight: 800; color: var(--blue); overflow-wrap: anywhere; }
+      .instrument-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 800; color: var(--dim); }
+      .instrument-chips, .band-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .instrument-chip, .band-chip { min-height: 50px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); padding: 11px 16px; font-size: 16px; font-weight: 900; color: var(--dim); }
+      .instrument-chip[aria-pressed="true"], .band-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .band-chip { display: inline-flex; align-items: center; gap: 8px; }
+      .band-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.65); }
+      .instrument-note { margin: 10px 2px 0; font-size: 15px; line-height: 1.45; font-weight: 700; color: var(--dim); }
+      .weight-field { margin-top: 12px; }
+      .weight-field label, .band-custom-label { display: block; font-size: 14px; font-weight: 800; color: var(--dim); margin-bottom: 8px; }
+      .band-custom-label { margin-top: 12px; }
+      .weight-row { display: flex; align-items: center; gap: 10px; }
+      .weight-input { width: 150px; max-width: 55vw; min-height: 58px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); padding: 12px 16px; font-size: 20px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+      .weight-input:focus, .band-custom-input:focus { outline: 2px solid var(--accent); }
+      .weight-unit { font-size: 18px; font-weight: 900; color: var(--dim); }
+      .band-custom-input { width: 100%; min-height: 56px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); padding: 12px 16px; font-size: 17px; font-weight: 800; outline: none; }
+      .band-custom-input::placeholder, .weight-input::placeholder { color: var(--dim); }
+      .station-list-text .ex-line { display: block; }
+      .station-list-text .ex-line + .ex-line { margin-top: 6px; }
+      .station-list-text .ex-detail { font-weight: 800; color: var(--accent); overflow-wrap: anywhere; }
       .add-superset-btn { width: 100%; margin-top: 14px; min-height: 56px; border: 2px dashed var(--blue); border-radius: 14px; background: #082f42; color: #fff; padding: 12px 14px; font-size: 16px; font-weight: 900; line-height: 1.35; }
       .designer-total { margin: 20px 0 0; text-align: center; font-size: 19px; font-weight: 900; }
       .designer-total span { color: var(--accent); }
@@ -362,7 +383,7 @@
       .plan-stat .v { display: block; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
       .plan-stat .k { display: block; margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--dim); line-height: 1.3; }
       .plan-view .station-list-text { font-size: 19px; padding-top: 6px; }
-      .plan-view .card-actions button.edit-plan { background: var(--accent); color: #fff; }
+      .plan-view .card-actions button.edit-plan, .hist-card .card-actions button.edit-plan { background: var(--accent); color: #fff; }
       .designer-back { min-height: 50px; border-radius: 999px; background: var(--surface2); padding: 11px 18px; font-size: 16px; font-weight: 900; margin-bottom: 16px; }
       .card-actions button.delete-designer { color: #fca5a5; }
       @media (max-width: 420px) { .tab-bar button { font-size: 15px; } .filter-grid { grid-template-columns: 1fr; } }
@@ -388,6 +409,8 @@
           <button type="button" role="tab" id="tabPlans" aria-selected="false" aria-controls="plansPanel">📋 Circuit plans</button>
           <button type="button" role="tab" id="tabHistory" aria-selected="false" aria-controls="historyPanel">🕘 History</button>
         </nav>
+        <datalist id="gymSuggestions"></datalist>
+        <datalist id="exerciseSuggestions"></datalist>
 
         <div id="timerPanel" role="tabpanel" aria-labelledby="tabTimer">
         <section class="resume-banner" id="resumeBanner" aria-label="Previous session" aria-describedby="resumeSub" hidden>
@@ -540,14 +563,15 @@
           <ul>
             <li><strong>⏱ Timer / 📋 Circuit plans / 🕘 History</strong> — the three tabs under the app name. Timer is the timer you already know and opens first.</li>
             <li><strong>📋 Circuit plans = your archive</strong> — plans are only an archive of sessions you prepared. They are <strong>not connected to the timer</strong>: a plan never starts the timer, and the timer never writes to History. Use the ⏱ Timer tab on its own, exactly as before.</li>
-            <li><strong>+ New circuit plan</strong> — below your plans on the 📋 Circuit plans tab (your plans come first). Plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box and an optional note / equipment box under it. Use ↑ ↓ to reorder stations and ✕ to remove one (it asks for confirmation first). Your draft saves automatically while you design.</li>
-            <li><strong>Superset</strong> — inside a station, tap <strong>＋ Add exercise to this station (superset)</strong> to add a second or third exercise to the same station. They are labelled 3A, 3B, 3C and count as one station. Each superset exercise has its own big box, note and Remove button.</li>
+            <li><strong>+ New circuit plan</strong> — below your plans on the 📋 Circuit plans tab (your plans come first). Plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box, instrument choices under it (see below) and an optional note box. Use ↑ ↓ to reorder stations and ✕ to remove one (it asks for confirmation first). Your draft saves automatically while you design.</li>
+            <li><strong>Instrument + weight / band color</strong> — under every exercise (also each superset exercise) choose <strong>Dumbbell</strong>, <strong>Barbell</strong>, <strong>Ball</strong>, <strong>Elastic band</strong> or <strong>Body weight</strong>. Dumbbell, barbell and ball ask for a <strong>weight in kg</strong> (a decimal comma works, for example 7,5). Elastic band asks for the <strong>band color</strong> — tap Yellow, Red, Green, Blue, Black or Purple, or type your own color; there is no weight for a band. Body weight has no weight and no color. When you type an exercise you used before, your earlier exercise names are suggested and a blue <strong>“Last time: …”</strong> line shows the instrument, weight or color you chose last time (with the plan name and date) and fills it in for you — you can always change it, and it never overwrites something you already typed in this edit.</li>
+            <li><strong>Superset</strong> — inside a station, tap <strong>＋ Add exercise to this station (superset)</strong> to add a second or third exercise to the same station. They are labelled 3A, 3B, 3C and count as one station. Each superset exercise has its own big box, instrument, weight or band color, note and Remove button.</li>
             <li><strong>Save plan</strong> — saves the plan in your archive on this phone (and in auto backup). There is no “get ready” time in a plan.</li>
-            <li><strong>↻ Use again</strong> — on an archived plan: makes a copy with today's date (name, gym, stations and supersets copied) and opens it in the editor, so you can change anything before saving it as a new plan. The original plan stays untouched.</li>
+            <li><strong>↻ Use again</strong> — on an archived plan: makes a copy with today's date (name, gym, stations, supersets, instruments, weights and band colors copied) and opens it in the editor, so you can change anything before saving it as a new plan. The original plan stays untouched.</li>
             <li><strong>✓ Mark as done</strong> — on an archived plan: choose the date (today by default) and gym, then Save to history. That is how a plan gets into History — by hand, not from the timer.</li>
             <li><strong>Drop-down plans</strong> — each plan is one closed row (name, date, gym, stations). Tap the row to open it and <strong>see</strong> the whole plan — that view is read-only, with no boxes to change by accident. Only one plan opens at a time. Use <strong>Search plans</strong> to find a plan by name or gym.</li>
             <li><strong>✎ Edit / Duplicate / ✕ Delete</strong> — inside an opened plan. Edit opens a separate editor section; Save or Cancel / ← Back returns you to the plan view. Pressing ✕ always asks for confirmation first and names the plan, so nothing is deleted by one wrong tap.</li>
-            <li><strong>🕘 History</strong> — which plan was done, on which date, at which gym, newest first. Filter by gym or by plan (each filter works on its own), tap an entry to see its stations and supersets, edit an entry's date or gym, or delete an entry. Editing a plan later never changes old history.</li>
+            <li><strong>🕘 History</strong> — which plan was done, on which date, at which gym, newest first. Filter by gym or by plan (each filter works on its own), tap an entry to see its stations, supersets, instruments, weights and band colors. <strong>✎ Edit</strong> on an entry opens a full editor: date, gym, plan name, rounds and times, stations and exercises (add, remove, supersets), instrument, weight, band color and notes — deleting a station or exercise asks for confirmation first. Editing a history entry never changes the archived plan, and editing a plan later never changes old history.</li>
             <li><strong>☁️ Auto backup</strong> — on the 📋 Circuit plans tab, at the bottom, below your plans, as a drop-down row — tap it to open it, tap again to close it. It is on automatically: every time you add, edit, use again, duplicate or delete a plan, mark a plan as done, and every history, settings or preset change, is backed up to the cloud about a second later. The status shows “☁️ Auto backup on · saved” with the time, “saving…” while it saves, or “offline — will retry” when there is no internet (your plans stay safe on this phone and the backup retries when you are back online).</li>
             <li><strong>Your backup code + Copy code</strong> — tap the ☁️ Auto backup drop-down at the bottom of the 📋 Circuit plans tab to open it. Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</li>
             <li><strong>Restore from backup</strong> — in the same drop-down: type your backup code and tap Restore from backup. It shows how many plans and history entries the backup has and from when, and asks before it replaces what is on this phone. On a phone with no plans or history yet, your backup is restored automatically when the app opens.</li>
@@ -704,7 +728,6 @@
             <div class="plan-field">
               <label for="planGymInput">Gym</label>
               <input id="planGymInput" type="text" autocomplete="off" list="gymSuggestions" placeholder="e.g. PlayFit" />
-              <datalist id="gymSuggestions"></datalist>
             </div>
             <div class="plan-field">
               <label for="planDateInput">Date (attached automatically — you can change it)</label>
@@ -716,7 +739,7 @@
               <div class="plan-field"><label for="planRestInput">Rest / move (seconds)</label><input id="planRestInput" type="number" inputmode="numeric" min="0" max="3600" /></div>
               <div class="plan-field"><label for="planRoundRestInput">Rest between rounds (sec)</label><input id="planRoundRestInput" type="number" inputmode="numeric" min="0" max="3600" /></div>
             </div>
-            <span class="sub-label">Stations — write each exercise in its big box. Add a superset exercise inside a station if needed.</span>
+            <span class="sub-label">Stations — write each exercise in its big box, choose its instrument (dumbbell, barbell, ball, elastic band or body weight) and its weight or band color. Add a superset exercise inside a station if needed.</span>
             <div id="planStationsHost"></div>
             <button type="button" class="wide-btn" id="addStationBtn">+ Add station</button>
             <p class="designer-total" id="designerTotal" aria-live="polite"></p>
@@ -761,9 +784,9 @@
         <section id="historyPanel" role="tabpanel" aria-labelledby="tabHistory" hidden>
           <div class="panel-head">
             <h2 class="panel-title">🕘 History</h2>
-            <p class="panel-sub">Which plan was done, on which date, at which gym. Add entries with ✓ Mark as done on a plan. Tap an entry to see its stations.</p>
+            <p class="panel-sub">Which plan was done, on which date, at which gym. Add entries with ✓ Mark as done on a plan. Tap an entry to see its stations, instruments, weights and band colors — ✎ Edit changes everything in the entry.</p>
           </div>
-          <div class="filter-grid">
+          <div class="filter-grid" id="histFilterGrid">
             <div class="filter-field">
               <label for="histGymFilter">Filter by gym</label>
               <select id="histGymFilter"><option value="">All gyms</option></select>
@@ -775,6 +798,38 @@
           </div>
           <p class="notice" id="historyNotice" role="status"></p>
           <div id="historyList"></div>
+
+          <section class="designer" id="historyEditor" aria-label="History entry editor" hidden>
+            <button type="button" class="designer-back" id="backHistoryEditorBtn">← Back to history</button>
+            <h3>Edit history entry</h3>
+            <p class="designer-sub">Change everything in this entry — date, gym, plan name, stations, exercises, instruments, weights, band colors and notes. The archived plan itself does not change.</p>
+            <div class="plan-field">
+              <label for="histEditNameInput">Plan name</label>
+              <input id="histEditNameInput" type="text" autocomplete="off" placeholder="e.g. Seniors circuit A" />
+            </div>
+            <div class="plan-field">
+              <label for="histEditGymInput">Gym</label>
+              <input id="histEditGymInput" type="text" autocomplete="off" list="gymSuggestions" placeholder="e.g. PlayFit" />
+            </div>
+            <div class="plan-field">
+              <label for="histEditDateInput">Date done</label>
+              <input id="histEditDateInput" type="date" />
+            </div>
+            <div class="designer-grid">
+              <div class="plan-field"><label for="histEditRoundsInput">Rounds</label><input id="histEditRoundsInput" type="number" inputmode="numeric" min="1" max="50" /></div>
+              <div class="plan-field"><label for="histEditWorkInput">Work (seconds)</label><input id="histEditWorkInput" type="number" inputmode="numeric" min="1" max="3600" /></div>
+              <div class="plan-field"><label for="histEditRestInput">Rest / move (seconds)</label><input id="histEditRestInput" type="number" inputmode="numeric" min="0" max="3600" /></div>
+              <div class="plan-field"><label for="histEditRoundRestInput">Rest between rounds (sec)</label><input id="histEditRoundRestInput" type="number" inputmode="numeric" min="0" max="3600" /></div>
+            </div>
+            <span class="sub-label">Stations — exercise, instrument, weight or band color. Add a superset exercise inside a station if needed.</span>
+            <div id="histStationsHost"></div>
+            <button type="button" class="wide-btn" id="histAddStationBtn">+ Add station</button>
+            <p class="notice" id="historyEditorNotice" role="status"></p>
+            <div class="card-actions">
+              <button type="button" class="save-plan" id="saveHistoryBtn">Save history entry</button>
+              <button type="button" id="cancelHistoryEditorBtn">Cancel</button>
+            </div>
+          </section>
         </section>
 
         <footer class="app-footer">
@@ -782,7 +837,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Plans, then new</span></p>
+          <p class="version-label"><span>Version 30 Dec 2026 · Instrument + weight</span></p>
         </footer>
       </main>
     </div>
@@ -1394,7 +1449,9 @@
       var planSearch = "";          /* filter for the plans drop-down list */
       var designerReturnPlanId = null; /* plan view to return to from the editor */
       var designerDirty = false;    /* editor changed since it was opened */
-      var editingHistoryId = null;  /* history entry whose date/gym form is open */
+      var editingHistoryId = null;  /* history entry open in the full editor */
+      var historyDraft = null;      /* in-memory copy edited in History */
+      var historyEditorDirty = false;
       var histGymFilter = "";
       var histPlanFilter = "";
       var expandedHistoryId = null;
@@ -3704,7 +3761,59 @@
       /* A station holds 1+ exercises. 2+ exercises in one station =
          a superset, labelled 3A / 3B / 3C and counting as ONE station.
          Old saved stations {name, note} migrate to one exercise. */
-      function blankExercise() { return { name: "", note: "" }; }
+      /* Every exercise carries an instrument: dumbbell / barbell / ball
+         (with a weight in kg), elastic band (with a color, no weight),
+         or body weight (no weight, no color). "" = not chosen yet
+         (plans saved before instruments existed). */
+      var INSTRUMENTS = [
+        { id: "dumbbell", label: "Dumbbell" },
+        { id: "barbell", label: "Barbell" },
+        { id: "ball", label: "Ball" },
+        { id: "band", label: "Elastic band" },
+        { id: "bodyweight", label: "Body weight" }
+      ];
+      var BAND_COLORS = ["Yellow", "Red", "Green", "Blue", "Black", "Purple"];
+      var BAND_DOT = { Yellow: "#facc15", Red: "#ef4444", Green: "#22c55e",
+        Blue: "#3b82f6", Black: "#111111", Purple: "#a855f7" };
+      function instrumentLabel(id) {
+        for (var i = 0; i < INSTRUMENTS.length; i++) {
+          if (INSTRUMENTS[i].id === id) return INSTRUMENTS[i].label;
+        }
+        return "";
+      }
+      function isWeightInstrument(id) {
+        return id === "dumbbell" || id === "barbell" || id === "ball";
+      }
+      /* Weight accepts a decimal comma ("7,5") or dot ("7.5"). */
+      function parseWeightKg(v) {
+        if (v == null || v === "") return null;
+        var n = Number(String(v).trim().replace(",", "."));
+        if (!isFinite(n) || n <= 0) return null;
+        return Math.round(Math.min(1000, n) * 100) / 100;
+      }
+      function formatWeightKg(v) {
+        var n = parseWeightKg(v);
+        if (n == null) return "";
+        return String(n).replace(".", ",");
+      }
+      /* "Dumbbell · 16 kg" / "Elastic band · Green" / "Body weight" / "" */
+      function exerciseDetailText(ex) {
+        if (!ex || !ex.instrument) return "";
+        var label = instrumentLabel(ex.instrument);
+        if (!label) return "";
+        if (isWeightInstrument(ex.instrument)) {
+          var w = formatWeightKg(ex.weightKg);
+          return w ? label + " · " + w + " kg" : label;
+        }
+        if (ex.instrument === "band") {
+          var c = String(ex.bandColor || "").trim();
+          return c ? label + " · " + c : label;
+        }
+        return label;
+      }
+      function blankExercise() {
+        return { name: "", note: "", instrument: "", weightKg: null, bandColor: "" };
+      }
       function blankStation() { return { exercises: [blankExercise()] }; }
       function exerciseLabel(stationIndex, exerciseIndex, exerciseCount) {
         if (exerciseCount <= 1) return String(stationIndex + 1);
@@ -3730,7 +3839,33 @@
           if (!name && fillNames) {
             name = "Exercise " + exerciseLabel(stationIndex, j, rawList.length);
           }
-          return { name: name, note: String(ex.note || "").trim() };
+          var instrument = instrumentLabel(ex.instrument) ? ex.instrument : "";
+          var weightRaw = ex.weightKg != null ? ex.weightKg : ex.weight;
+          var bandColor = String(ex.bandColor || "").trim().slice(0, 40);
+          BAND_COLORS.forEach(function (c) {
+            if (c.toLowerCase() === bandColor.toLowerCase()) bandColor = c;
+          });
+          if (fillNames) {
+            /* Saved plan/history: only the relevant value is stored —
+               a band keeps its color and no weight, body weight keeps
+               neither, dumbbell/barbell/ball keep the weight only. */
+            return {
+              name: name, note: String(ex.note || "").trim(),
+              instrument: instrument,
+              weightKg: isWeightInstrument(instrument) ? parseWeightKg(weightRaw) : null,
+              bandColor: instrument === "band" ? bandColor : ""
+            };
+          }
+          /* Draft: keep typed weight AND color while switching
+             instruments, so switching back brings the value back. */
+          return {
+            name: name, note: String(ex.note || "").trim(),
+            instrument: instrument,
+            weightKg: weightRaw == null ? null : weightRaw,
+            bandColor: bandColor,
+            _protected: ex._protected === true,
+            _autoPrefill: ex._autoPrefill === true
+          };
         });
       }
       function sanitizeStations(raw) {
@@ -3745,10 +3880,23 @@
           return { exercises: normalizeExercises(st, i, false) };
         });
       }
-      function cloneStations(stations) {
+      function cloneStations(stations, protectExisting) {
         return stations.map(function (st) {
           return { exercises: st.exercises.map(function (ex) {
-            return { name: ex.name, note: ex.note };
+            var copy = {
+              name: ex.name, note: ex.note,
+              instrument: ex.instrument || "",
+              weightKg: ex.weightKg == null ? null : ex.weightKg,
+              bandColor: ex.bandColor || ""
+            };
+            if (protectExisting) {
+              /* Values already chosen are never overwritten by a
+                 "Last time" prefill while editing. */
+              copy._protected = !!(copy.instrument ||
+                parseWeightKg(copy.weightKg) != null || copy.bandColor);
+              copy._autoPrefill = false;
+            }
+            return copy;
           }) };
         });
       }
@@ -3761,7 +3909,7 @@
       function sanitizePlan(raw) {
         if (!raw || typeof raw !== "object") return null;
         var stations = sanitizeStations(raw.stations);
-        if (!stations.length) stations = [{ exercises: [{ name: "Exercise 1", note: "" }] }];
+        if (!stations.length) stations = [{ exercises: [Object.assign(blankExercise(), { name: "Exercise 1" })] }];
         return {
           id: String(raw.id || ("plan" + Date.now() + Math.floor(Math.random() * 1e6))),
           name: String(raw.name || "").trim() || "Circuit plan",
@@ -3793,6 +3941,7 @@
           startedAt: startedAt,
           finishedAt: raw.finishedAt || null,
           createdAt: raw.createdAt || startedAt,
+          updatedAt: raw.updatedAt || raw.createdAt || startedAt,
           planId: raw.planId || null,
           planName: String(raw.planName || "Circuit plan"),
           gym: String(raw.gym || "").trim(),
@@ -3853,6 +4002,120 @@
         });
         return out.sort(function (a, b) { return a.localeCompare(b); });
       }
+      function normalizeExerciseName(name) {
+        return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+      /* All earlier uses of an exercise name, newest first. The plan or
+         history entry being edited is excluded, so "Last time" always
+         points at a genuinely earlier choice. */
+      function exerciseUses(name, exclude) {
+        var key = normalizeExerciseName(name);
+        if (!key) return [];
+        exclude = exclude || {};
+        var uses = [];
+        circuitPlans.forEach(function (plan) {
+          if (exclude.planId && plan.id === exclude.planId) return;
+          plan.stations.forEach(function (st) {
+            st.exercises.forEach(function (ex) {
+              if (normalizeExerciseName(ex.name) === key) {
+                uses.push({ date: plan.date, stamp: plan.updatedAt || plan.createdAt || plan.date,
+                  planName: plan.name, ex: ex, fromHistory: false });
+              }
+            });
+          });
+        });
+        historyEntries.forEach(function (entry) {
+          if (exclude.historyId && entry.id === exclude.historyId) return;
+          (entry.stations || []).forEach(function (st) {
+            st.exercises.forEach(function (ex) {
+              if (normalizeExerciseName(ex.name) === key) {
+                uses.push({ date: entry.date,
+                  stamp: entry.updatedAt || entry.createdAt || entry.startedAt || entry.date,
+                  planName: entry.planName, ex: ex, fromHistory: true });
+              }
+            });
+          });
+        });
+        uses.sort(function (a, b) {
+          var byDate = String(b.date).localeCompare(String(a.date));
+          if (byDate) return byDate;
+          var byStamp = (Date.parse(b.stamp) || 0) - (Date.parse(a.stamp) || 0);
+          if (byStamp) return byStamp;
+          /* Same moment: an executed history entry is the later choice. */
+          return (b.fromHistory ? 1 : 0) - (a.fromHistory ? 1 : 0);
+        });
+        return uses;
+      }
+      /* Most recent use that actually has an instrument chosen; falls
+         back to the most recent use at all (old plans without one). */
+      function lastTimeForExercise(name, exclude) {
+        var uses = exerciseUses(name, exclude);
+        for (var i = 0; i < uses.length; i++) {
+          if (uses[i].ex.instrument) return uses[i];
+        }
+        return uses.length ? uses[0] : null;
+      }
+      function lastTimeText(last) {
+        if (!last) return "";
+        var detail = exerciseDetailText(last.ex);
+        return detail
+          ? "Last time: " + detail + " (" + last.planName + ", " +
+            formatPlanDate(last.date) + ")"
+          : "Last time: " + last.planName + ", " + formatPlanDate(last.date);
+      }
+      /* Prefill instrument + weight/color from the last use. Never
+         overwrites a value Ali already chose/typed in this edit
+         (_protected); an automatic prefill follows the name if it
+         changes to another known exercise. */
+      function applyLastTimePrefill(ex, exclude) {
+        var last = lastTimeForExercise(ex.name, exclude);
+        if (ex._protected) return last;
+        if (last && last.ex.instrument) {
+          ex.instrument = last.ex.instrument;
+          ex.weightKg = last.ex.weightKg == null ? null : last.ex.weightKg;
+          ex.bandColor = last.ex.bandColor || "";
+          ex._autoPrefill = true;
+        } else if (ex._autoPrefill) {
+          ex.instrument = ""; ex.weightKg = null; ex.bandColor = "";
+          ex._autoPrefill = false;
+        }
+        return last;
+      }
+      function knownExerciseNames() {
+        var seen = {}, out = [];
+        var all = [];
+        circuitPlans.forEach(function (plan) {
+          plan.stations.forEach(function (st) {
+            st.exercises.forEach(function (ex) {
+              all.push({ date: plan.date, name: ex.name });
+            });
+          });
+        });
+        historyEntries.forEach(function (entry) {
+          (entry.stations || []).forEach(function (st) {
+            st.exercises.forEach(function (ex) {
+              all.push({ date: entry.date, name: ex.name });
+            });
+          });
+        });
+        all.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        all.forEach(function (x) {
+          var name = String(x.name || "").trim();
+          var key = normalizeExerciseName(name);
+          if (name && !seen[key]) { seen[key] = true; out.push(name); }
+        });
+        return out.slice(0, 100);
+      }
+      function refreshExerciseSuggestions() {
+        var dl = $("exerciseSuggestions");
+        if (!dl) return;
+        dl.innerHTML = "";
+        knownExerciseNames().forEach(function (name) {
+          var opt = document.createElement("option");
+          opt.value = name;
+          dl.appendChild(opt);
+        });
+      }
       function el(tag, className, text) {
         var node = document.createElement(tag);
         if (className) node.className = className;
@@ -3875,19 +4138,23 @@
             stationLabel(i, st)));
           var text = el("div", "station-list-text");
           st.exercises.forEach(function (ex, j) {
-            if (j > 0) text.appendChild(document.createTextNode("  +  "));
-            if (isSuper) {
-              text.appendChild(el("strong", "",
-                exerciseLabel(i, j, st.exercises.length) + " " + ex.name));
-            } else {
-              text.appendChild(el("strong", "", ex.name));
+            var line = el("span", "ex-line");
+            line.appendChild(el("strong", "",
+              (isSuper ? exerciseLabel(i, j, st.exercises.length) + " " : "") + ex.name));
+            var detail = exerciseDetailText(ex);
+            if (detail) {
+              line.appendChild(document.createTextNode(" — "));
+              line.appendChild(el("span", "ex-detail", detail));
             }
+            if (isSuper && j === 0) {
+              line.appendChild(el("span", "superset-tag", "SUPERSET"));
+            }
+            text.appendChild(line);
             if (ex.note) {
               text.appendChild(el("span", "ex-note",
                 (isSuper ? exerciseLabel(i, j, st.exercises.length) + ": " : "") + ex.note));
             }
           });
-          if (isSuper) text.appendChild(el("span", "superset-tag", "SUPERSET"));
           row.appendChild(text);
           list.appendChild(row);
         });
@@ -3939,7 +4206,7 @@
           editingId: plan.id, reuseName: "", name: plan.name, gym: plan.gym,
           date: plan.date, rounds: plan.rounds, workSec: plan.workSec,
           restSec: plan.restSec, roundRestSec: plan.roundRestSec,
-          stations: cloneStations(plan.stations)
+          stations: cloneStations(plan.stations, true)
         };
       }
       /* Use again: a copy dated today, opened in the editor. Saving it
@@ -3949,7 +4216,7 @@
           editingId: null, reuseName: plan.name, name: plan.name, gym: plan.gym,
           date: todayISO(), rounds: plan.rounds, workSec: plan.workSec,
           restSec: plan.restSec, roundRestSec: plan.roundRestSec,
-          stations: cloneStations(plan.stations)
+          stations: cloneStations(plan.stations, true)
         };
       }
       function saveDraft() { if (planDraft) storageSet(DRAFT_KEY, planDraft); }
@@ -3966,10 +4233,120 @@
           formatClock(totalSeconds(cfg)) + " (" + friendlyTotal(totalSeconds(cfg)) + ")";
       }
       function renderDesignerTotal() { $("designerTotal").textContent = draftTotalText(); }
-      function renderStationRows(focusStation, focusExercise) {
-        var host = $("planStationsHost");
+      /* Instrument chips + conditional weight / band-color field for
+         one exercise. Rebuilt in place (the exercise name box keeps
+         focus while typing); typed weight/color survive switching. */
+      function renderInstrumentControls(host, ex, label, onChange) {
         host.innerHTML = "";
-        planDraft.stations.forEach(function (st, i) {
+        host.appendChild(el("span", "instrument-label", "Instrument"));
+        var chips = el("div", "instrument-chips");
+        chips.setAttribute("role", "group");
+        chips.setAttribute("aria-label", "Station " + label + " instrument");
+        INSTRUMENTS.forEach(function (inst) {
+          var chip = actionButton(inst.label, "instrument-chip", function () {
+            ex.instrument = inst.id;
+            ex._protected = true; ex._autoPrefill = false;
+            onChange();
+            renderInstrumentControls(host, ex, label, onChange);
+          });
+          chip.setAttribute("aria-pressed", ex.instrument === inst.id ? "true" : "false");
+          chip.setAttribute("aria-label",
+            "Station " + label + " instrument: " + inst.label);
+          chips.appendChild(chip);
+        });
+        host.appendChild(chips);
+
+        if (isWeightInstrument(ex.instrument)) {
+          var field = el("div", "weight-field");
+          var wLabel = el("label", "", "Weight (kg)");
+          var wId = "weight-" + label + "-" + Math.floor(Math.random() * 1e9);
+          wLabel.htmlFor = wId;
+          field.appendChild(wLabel);
+          var row = el("div", "weight-row");
+          var wIn = el("input", "weight-input");
+          wIn.type = "text"; wIn.inputMode = "decimal"; wIn.autocomplete = "off";
+          wIn.id = wId;
+          wIn.placeholder = "e.g. 10 or 7,5";
+          wIn.value = ex.weightKg == null ? ""
+            : (typeof ex.weightKg === "string" ? ex.weightKg : formatWeightKg(ex.weightKg));
+          wIn.setAttribute("aria-label", "Station " + label + " weight in kg");
+          wIn.addEventListener("input", function () {
+            ex.weightKg = wIn.value;
+            ex._protected = true; ex._autoPrefill = false;
+            onChange();
+          });
+          row.appendChild(wIn);
+          row.appendChild(el("span", "weight-unit", "kg"));
+          field.appendChild(row);
+          host.appendChild(field);
+        } else if (ex.instrument === "band") {
+          host.appendChild(el("span", "instrument-label", "Band color"));
+          var bandChips = el("div", "band-chips");
+          bandChips.setAttribute("role", "group");
+          bandChips.setAttribute("aria-label", "Station " + label + " band color");
+          BAND_COLORS.forEach(function (color) {
+            var chip = el("button", "band-chip");
+            chip.type = "button";
+            chip.setAttribute("data-color", color);
+            chip.setAttribute("aria-pressed",
+              String(ex.bandColor || "").toLowerCase() === color.toLowerCase()
+                ? "true" : "false");
+            chip.setAttribute("aria-label",
+              "Station " + label + " band color: " + color);
+            var dot = el("span", "band-dot");
+            dot.style.background = BAND_DOT[color];
+            chip.appendChild(dot);
+            chip.appendChild(document.createTextNode(color));
+            chip.addEventListener("click", function () {
+              ex.bandColor = color;
+              ex._protected = true; ex._autoPrefill = false;
+              onChange();
+              renderInstrumentControls(host, ex, label, onChange);
+            });
+            bandChips.appendChild(chip);
+          });
+          host.appendChild(bandChips);
+          var cLabel = el("label", "band-custom-label", "Or type your own color");
+          var cId = "bandcolor-" + label + "-" + Math.floor(Math.random() * 1e9);
+          cLabel.htmlFor = cId;
+          host.appendChild(cLabel);
+          var cIn = el("input", "band-custom-input");
+          cIn.type = "text"; cIn.autocomplete = "off"; cIn.id = cId;
+          cIn.placeholder = "Band color, e.g. Green";
+          cIn.value = ex.bandColor || "";
+          cIn.setAttribute("aria-label", "Station " + label + " band color");
+          cIn.addEventListener("input", function () {
+            ex.bandColor = cIn.value;
+            ex._protected = true; ex._autoPrefill = false;
+            onChange();
+            bandChips.querySelectorAll(".band-chip").forEach(function (chip) {
+              chip.setAttribute("aria-pressed",
+                chip.getAttribute("data-color").toLowerCase() ===
+                  cIn.value.trim().toLowerCase() ? "true" : "false");
+            });
+          });
+          host.appendChild(cIn);
+        } else if (ex.instrument === "bodyweight") {
+          host.appendChild(el("p", "instrument-note",
+            "Body weight — no weight or color needed."));
+        } else {
+          host.appendChild(el("p", "instrument-note",
+            "Choose dumbbell, barbell, ball, elastic band or body weight."));
+        }
+      }
+
+      /* Shared station/exercise editor for the plan designer and the
+         History entry editor. opts: {onChange, onNotice, context,
+         excludePlanId, excludeHistoryId, onStructureChange} */
+      function renderStationEditor(host, draft, opts, focusStation, focusExercise) {
+        host.innerHTML = "";
+        var exclude = { planId: opts.excludePlanId || null,
+          historyId: opts.excludeHistoryId || null };
+        function rerender(fs, fe) {
+          renderStationEditor(host, draft, opts, fs, fe);
+          if (opts.onStructureChange) opts.onStructureChange();
+        }
+        draft.stations.forEach(function (st, i) {
           var isSuper = st.exercises.length > 1;
           var row = el("div", "station-row" + (isSuper ? " is-superset" : ""));
           var head = el("div", "station-head");
@@ -3980,34 +4357,35 @@
           var btns = el("div", "station-btns");
           var up = actionButton("↑", "", function () {
             if (i === 0) return;
-            var t = planDraft.stations[i - 1];
-            planDraft.stations[i - 1] = planDraft.stations[i];
-            planDraft.stations[i] = t;
-            touchDraft(); renderStationRows();
+            var t = draft.stations[i - 1];
+            draft.stations[i - 1] = draft.stations[i];
+            draft.stations[i] = t;
+            opts.onChange(); rerender();
           });
           up.disabled = i === 0;
           up.setAttribute("aria-label", "Move station " + (i + 1) + " up");
           var down = actionButton("↓", "", function () {
-            if (i >= planDraft.stations.length - 1) return;
-            var t = planDraft.stations[i + 1];
-            planDraft.stations[i + 1] = planDraft.stations[i];
-            planDraft.stations[i] = t;
-            touchDraft(); renderStationRows();
+            if (i >= draft.stations.length - 1) return;
+            var t = draft.stations[i + 1];
+            draft.stations[i + 1] = draft.stations[i];
+            draft.stations[i] = t;
+            opts.onChange(); rerender();
           });
-          down.disabled = i === planDraft.stations.length - 1;
+          down.disabled = i === draft.stations.length - 1;
           down.setAttribute("aria-label", "Move station " + (i + 1) + " down");
           var del = actionButton("✕", "del-station", function () {
-            if (planDraft.stations.length <= 1) {
-              $("designerNotice").textContent = "A plan needs at least 1 station.";
+            if (draft.stations.length <= 1) {
+              opts.onNotice("At least 1 station is needed.");
               return;
             }
             var names = st.exercises.map(function (e) { return e.name.trim(); })
               .filter(Boolean).join(" + ");
             showConfirm("Delete station " + stationLabel(i, st) + "?",
-              (names ? "“" + names + "” — " : "") + "this removes the station from the plan you are editing.",
+              (names ? "“" + names + "” — " : "") + "this removes the station from the " +
+              opts.context + " you are editing.",
               "Delete", function () {
-                planDraft.stations.splice(i, 1);
-                touchDraft(); renderStationRows(); renderDesignerTotal();
+                draft.stations.splice(i, 1);
+                opts.onChange(); rerender();
               }, "Cancel");
           });
           del.setAttribute("aria-label", "Remove station " + (i + 1));
@@ -4027,10 +4405,11 @@
               var removeEx = actionButton("✕ Remove", "remove-exercise", function () {
                 showConfirm("Remove exercise " + label + "?",
                   (ex.name.trim() ? "“" + ex.name.trim() + "” — " : "") +
-                  "this removes it from station " + (i + 1) + " in the plan you are editing.",
+                  "this removes it from station " + (i + 1) + " in the " +
+                  opts.context + " you are editing.",
                   "Remove", function () {
-                    planDraft.stations[i].exercises.splice(j, 1);
-                    touchDraft(); renderStationRows(); renderDesignerTotal();
+                    draft.stations[i].exercises.splice(j, 1);
+                    opts.onChange(); rerender();
                   }, "Cancel");
               });
               removeEx.setAttribute("aria-label",
@@ -4045,17 +4424,31 @@
             nameIn.setAttribute("aria-label", "Station " + label + " exercise name");
             nameIn.setAttribute("data-station", String(i));
             nameIn.setAttribute("data-exercise", String(j));
-            nameIn.addEventListener("input", function () {
-              planDraft.stations[i].exercises[j].name = nameIn.value; touchDraft();
-            });
+            nameIn.setAttribute("list", "exerciseSuggestions");
             block.appendChild(nameIn);
+            var lastEl = el("p", "last-time");
+            var initialLast = lastTimeForExercise(ex.name, exclude);
+            lastEl.textContent = lastTimeText(initialLast);
+            lastEl.hidden = !initialLast;
+            block.appendChild(lastEl);
+            var instHost = el("div", "instrument-host");
+            block.appendChild(instHost);
+            renderInstrumentControls(instHost, ex, label, opts.onChange);
+            nameIn.addEventListener("input", function () {
+              ex.name = nameIn.value;
+              var last = applyLastTimePrefill(ex, exclude);
+              lastEl.textContent = lastTimeText(last);
+              lastEl.hidden = !last;
+              renderInstrumentControls(instHost, ex, label, opts.onChange);
+              opts.onChange();
+            });
             var noteIn = el("input", "exercise-note-input");
             noteIn.type = "text"; noteIn.autocomplete = "off";
-            noteIn.placeholder = "Note / equipment (optional)";
+            noteIn.placeholder = "Note (optional)";
             noteIn.value = ex.note;
-            noteIn.setAttribute("aria-label", "Station " + label + " note or equipment");
+            noteIn.setAttribute("aria-label", "Station " + label + " note");
             noteIn.addEventListener("input", function () {
-              planDraft.stations[i].exercises[j].note = noteIn.value; touchDraft();
+              ex.note = noteIn.value; opts.onChange();
             });
             block.appendChild(noteIn);
             row.appendChild(block);
@@ -4063,14 +4456,13 @@
 
           var addSuper = actionButton(
             "＋ Add exercise to this station (superset)", "add-superset-btn", function () {
-              if (planDraft.stations[i].exercises.length >= 6) {
-                $("designerNotice").textContent = "Maximum 6 exercises in one station.";
+              if (draft.stations[i].exercises.length >= 6) {
+                opts.onNotice("Maximum 6 exercises in one station.");
                 return;
               }
-              planDraft.stations[i].exercises.push(blankExercise());
-              touchDraft();
-              renderStationRows(i, planDraft.stations[i].exercises.length - 1);
-              renderDesignerTotal();
+              draft.stations[i].exercises.push(blankExercise());
+              opts.onChange();
+              rerender(i, draft.stations[i].exercises.length - 1);
             });
           addSuper.setAttribute("aria-label",
             "Add superset exercise to station " + (i + 1));
@@ -4082,6 +4474,15 @@
             'input[data-station="' + focusStation + '"][data-exercise="' + focusExercise + '"]');
           if (target) target.focus();
         }
+      }
+      function renderStationRows(focusStation, focusExercise) {
+        renderStationEditor($("planStationsHost"), planDraft, {
+          onChange: touchDraft,
+          onNotice: function (msg) { $("designerNotice").textContent = msg; },
+          context: "plan",
+          excludePlanId: planDraft ? planDraft.editingId : null,
+          onStructureChange: renderDesignerTotal
+        }, focusStation, focusExercise);
       }
       function syncPlansChrome() {
         var editing = !$("planDesigner").hidden;
@@ -4124,6 +4525,7 @@
           dl.appendChild(opt);
         });
         $("designerNotice").textContent = "";
+        refreshExerciseSuggestions();
         renderStationRows();
         renderDesignerTotal();
         $("planDesigner").hidden = false;
@@ -4248,7 +4650,9 @@
         if (!q) return true;
         var hay = (plan.name + " " + plan.gym + " " + formatPlanDate(plan.date) + " " +
           plan.stations.map(function (st) {
-            return st.exercises.map(function (e) { return e.name; }).join(" ");
+            return st.exercises.map(function (e) {
+              return e.name + " " + exerciseDetailText(e) + " " + (e.note || "");
+            }).join(" ");
           }).join(" ")).toLowerCase();
         return q.split(/\s+/).every(function (word) { return hay.indexOf(word) >= 0; });
       }
@@ -4418,8 +4822,117 @@
         });
       }
 
+      /* ---------- history entry editor (all options) ----------
+         Edits a copy of the entry; the archived plan never changes. */
+      function syncHistoryChrome() {
+        var editing = !!historyDraft;
+        $("historyEditor").hidden = !editing;
+        $("historyList").hidden = editing;
+        $("histFilterGrid").hidden = editing;
+      }
+      function renderHistoryStationRows(focusStation, focusExercise) {
+        renderStationEditor($("histStationsHost"), historyDraft, {
+          onChange: function () { historyEditorDirty = true; },
+          onNotice: function (msg) { $("historyEditorNotice").textContent = msg; },
+          context: "history entry",
+          excludeHistoryId: historyDraft ? historyDraft.editingId : null
+        }, focusStation, focusExercise);
+      }
+      function openHistoryEditor(entry) {
+        historyDraft = {
+          editingId: entry.id,
+          planName: entry.planName, gym: entry.gym, date: entry.date,
+          rounds: entry.rounds, workSec: entry.workSec, restSec: entry.restSec,
+          roundRestSec: entry.roundRestSec,
+          stations: cloneStations(
+            entry.stations && entry.stations.length ? entry.stations : [blankStation()],
+            true)
+        };
+        editingHistoryId = entry.id;
+        historyEditorDirty = false;
+        $("histEditNameInput").value = historyDraft.planName;
+        $("histEditGymInput").value = historyDraft.gym;
+        $("histEditDateInput").value = historyDraft.date || todayISO();
+        $("histEditRoundsInput").value = historyDraft.rounds;
+        $("histEditWorkInput").value = historyDraft.workSec;
+        $("histEditRestInput").value = historyDraft.restSec;
+        $("histEditRoundRestInput").value = historyDraft.roundRestSec;
+        var dl = $("gymSuggestions");
+        dl.innerHTML = "";
+        knownGyms().forEach(function (g) {
+          var opt = document.createElement("option");
+          opt.value = g;
+          dl.appendChild(opt);
+        });
+        $("historyEditorNotice").textContent = "";
+        refreshExerciseSuggestions();
+        renderHistoryStationRows();
+        syncHistoryChrome();
+        $("historyEditor").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function closeHistoryEditor() {
+        historyDraft = null;
+        editingHistoryId = null;
+        historyEditorDirty = false;
+        syncHistoryChrome();
+        renderHistory();
+      }
+      function cancelHistoryEditor() {
+        if (!historyEditorDirty) { closeHistoryEditor(); return; }
+        showConfirm("Discard your changes?",
+          "The history entry stays as it was. Your edits in this editor are not saved.",
+          "Discard", function () { closeHistoryEditor(); }, "Keep editing");
+      }
+      function saveHistoryFromEditor() {
+        if (!historyDraft) return;
+        historyDraft.planName = $("histEditNameInput").value;
+        historyDraft.gym = $("histEditGymInput").value;
+        historyDraft.date = $("histEditDateInput").value || todayISO();
+        historyDraft.rounds = clampNum($("histEditRoundsInput").value, 1, 50, historyDraft.rounds);
+        historyDraft.workSec = clampNum($("histEditWorkInput").value, 1, 3600, historyDraft.workSec);
+        historyDraft.restSec = clampNum($("histEditRestInput").value, 0, 3600, historyDraft.restSec);
+        historyDraft.roundRestSec = clampNum($("histEditRoundRestInput").value, 0, 3600, historyDraft.roundRestSec);
+        if (!historyDraft.planName.trim()) {
+          $("historyEditorNotice").textContent = "Give the plan a name first.";
+          $("histEditNameInput").focus();
+          return;
+        }
+        if (!historyDraft.stations.length) {
+          $("historyEditorNotice").textContent = "Add at least 1 station.";
+          return;
+        }
+        var entry = null;
+        historyEntries.forEach(function (x) {
+          if (x.id === historyDraft.editingId) entry = x;
+        });
+        if (!entry) { closeHistoryEditor(); return; }
+        entry.planName = historyDraft.planName.trim();
+        entry.gym = historyDraft.gym.trim();
+        entry.date = /^\d{4}-\d{2}-\d{2}$/.test(historyDraft.date)
+          ? historyDraft.date : entry.date;
+        entry.rounds = historyDraft.rounds;
+        entry.workSec = historyDraft.workSec;
+        entry.restSec = historyDraft.restSec;
+        entry.roundRestSec = historyDraft.roundRestSec;
+        entry.updatedAt = new Date().toISOString();
+        entry.stations = sanitizeStations(historyDraft.stations);
+        entry.stationCount = entry.stations.length;
+        entry.totalSec = totalSeconds({
+          stations: entry.stations.length, rounds: entry.rounds,
+          workSec: entry.workSec, restSec: entry.restSec,
+          roundRestSec: entry.roundRestSec, prepSec: 0
+        });
+        sortHistory();
+        saveHistory(); /* auto backup follows */
+        expandedHistoryId = entry.id;
+        closeHistoryEditor();
+        $("historyNotice").textContent = "✓ “" + entry.planName + "” · " +
+          formatPlanDate(entry.date) + (entry.gym ? " · " + entry.gym : "") + " saved.";
+      }
+
       /* ---------- history (manual archive) ---------- */
       function renderHistory() {
+        syncHistoryChrome();
         var gymSel = $("histGymFilter"), planSel = $("histPlanFilter");
         var gyms = knownGyms();
         var hasNoGym = historyEntries.some(function (e) { return !e.gym; });
@@ -4501,55 +5014,14 @@
               card.appendChild(el("p", "card-meta", "No station names saved for this entry."));
             }
           }
-          if (editingHistoryId === entry.id) {
-            var form = el("div", "inline-form");
-            form.appendChild(el("h4", "", "Edit date / gym"));
-            var dateField = el("div", "plan-field");
-            var dateLabel = el("label", "", "Date done");
-            dateLabel.htmlFor = "histDate-" + entry.id;
-            var dateIn = el("input");
-            dateIn.type = "date"; dateIn.id = "histDate-" + entry.id;
-            dateIn.value = entry.date;
-            dateField.appendChild(dateLabel); dateField.appendChild(dateIn);
-            form.appendChild(dateField);
-            var gymField = el("div", "plan-field");
-            var gymLabel = el("label", "", "Gym");
-            gymLabel.htmlFor = "histGym-" + entry.id;
-            var gymIn = el("input");
-            gymIn.type = "text"; gymIn.autocomplete = "off";
-            gymIn.id = "histGym-" + entry.id;
-            gymIn.value = entry.gym;
-            gymIn.placeholder = "e.g. PlayFit";
-            gymIn.setAttribute("list", "gymSuggestions");
-            gymField.appendChild(gymLabel); gymField.appendChild(gymIn);
-            form.appendChild(gymField);
-            var formActions = el("div", "card-actions");
-            formActions.appendChild(actionButton("Save date / gym", "mark-done", function () {
-              entry.date = /^\d{4}-\d{2}-\d{2}$/.test(dateIn.value) ? dateIn.value : entry.date;
-              entry.gym = gymIn.value.trim();
-              sortHistory();
-              saveHistory();
-              editingHistoryId = null;
-              renderHistory();
-              $("historyNotice").textContent = "✓ “" + entry.planName + "” · " +
-                formatPlanDate(entry.date) + (entry.gym ? " · " + entry.gym : "") + " saved.";
-            }));
-            formActions.appendChild(actionButton("Cancel", "", function () {
-              editingHistoryId = null;
-              renderHistory();
-            }));
-            form.appendChild(formActions);
-            card.appendChild(form);
-          }
           var actions = el("div", "card-actions");
           actions.appendChild(actionButton(
             expandedHistoryId === entry.id ? "Hide stations" : "See stations", "", function () {
               expandedHistoryId = expandedHistoryId === entry.id ? null : entry.id;
               renderHistory();
             }));
-          actions.appendChild(actionButton("Edit date / gym", "", function () {
-            editingHistoryId = editingHistoryId === entry.id ? null : entry.id;
-            renderHistory();
+          actions.appendChild(actionButton("✎ Edit", "edit-plan", function () {
+            openHistoryEditor(entry);
           }));
           actions.appendChild(actionButton("Delete", "danger", function () {
             showConfirm("Delete this history entry?",
@@ -4558,6 +5030,7 @@
               "Delete entry", function () {
                 historyEntries = historyEntries.filter(function (x) { return x.id !== entry.id; });
                 if (editingHistoryId === entry.id) editingHistoryId = null;
+                if (expandedHistoryId === entry.id) expandedHistoryId = null;
                 saveHistory();
                 renderHistory();
                 $("historyNotice").textContent = "History entry deleted.";
@@ -4577,7 +5050,7 @@
          data is never deleted by a failed backup: offline changes stay
          on the phone, marked dirty, and retry when back online. */
       var BACKUP_ENDPOINT = "https://food-log-foods.ali-8fbfaa.workers.dev/circuit-backup";
-      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Backup drop-down";
+      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Instrument + weight";
       var backupState = null;      /* {code, enabled, dirty, localUpdatedAt, lastSavedAt, restorePending} */
       var backupTimer = null;
       var backupInFlight = false;
@@ -4766,6 +5239,7 @@
           storageSet(SETTINGS_KEY, { config: config, activePresetId: activePresetId });
           storageSet(PRESETS_KEY, presets);
           histGymFilter = ""; histPlanFilter = ""; expandedHistoryId = null;
+          historyDraft = null; editingHistoryId = null; historyEditorDirty = false;
           expandedPlanId = null; markDonePlanId = null; planSearch = ""; $("planSearchInput").value = "";
           syncFieldInputs();
           renderSetup();
@@ -5090,6 +5564,33 @@
           });
           if (plan) confirmDeletePlan(plan);
         });
+        $("histAddStationBtn").addEventListener("click", function () {
+          if (!historyDraft) return;
+          if (historyDraft.stations.length >= 50) {
+            $("historyEditorNotice").textContent = "Maximum 50 stations.";
+            return;
+          }
+          historyDraft.stations.push(blankStation());
+          historyEditorDirty = true;
+          renderHistoryStationRows();
+        });
+        ["histEditNameInput", "histEditGymInput", "histEditDateInput",
+         "histEditRoundsInput", "histEditWorkInput", "histEditRestInput",
+         "histEditRoundRestInput"
+        ].forEach(function (id) {
+          $(id).addEventListener("input", function () {
+            historyEditorDirty = true;
+          });
+        });
+        $("saveHistoryBtn").addEventListener("click", function () {
+          saveHistoryFromEditor();
+        });
+        $("cancelHistoryEditorBtn").addEventListener("click", function () {
+          cancelHistoryEditor();
+        });
+        $("backHistoryEditorBtn").addEventListener("click", function () {
+          cancelHistoryEditor();
+        });
         $("histGymFilter").addEventListener("change", function () {
           histGymFilter = $("histGymFilter").value;
           renderHistory();
@@ -5332,7 +5833,7 @@
          guard stops reload loops if the cache still serves the old
          copy. Any failure (offline, file://, blocked) is silent. */
       (function () {
-        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Backup drop-down";
+        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Instrument + weight";
         function check() {
           try {
             if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
