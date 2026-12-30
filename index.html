@@ -325,12 +325,40 @@
       .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
       .confirm-actions button { min-height: 60px; border-radius: 16px; background: var(--surface2); padding: 14px 10px; font-size: 17px; font-weight: 900; }
       .confirm-actions button.yes { background: #dc2626; color: #fff; }
+      /* Plans drop-down list: collapsed rows, read-only view */
+      .plan-search-wrap { margin-top: 20px; }
+      .plan-search-wrap label { display: block; font-size: 14px; font-weight: 800; color: var(--dim); margin-bottom: 8px; }
+      .plan-search-wrap input { width: 100%; min-height: 58px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 13px 16px; font-size: 18px; font-weight: 700; outline: none; }
+      .plan-search-wrap input:focus { outline: 2px solid var(--accent); }
+      .plan-search-wrap input::placeholder { color: var(--dim); }
+      .plans-count { margin: 12px 2px 0; font-size: 14px; font-weight: 800; color: var(--dim); }
+      .plan-card { padding: 0; overflow: hidden; margin-top: 10px; }
+      .plan-card.expanded { border-color: var(--accent); }
+      .plan-row-head { display: flex; align-items: stretch; }
+      .plan-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 13px 4px 13px 16px; min-height: 66px; }
+      .plan-row-main { flex: 1; min-width: 0; }
+      .plan-row-name { display: block; font-size: 19px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+      .plan-row-meta { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--dim); overflow-wrap: anywhere; }
+      .plan-chevron { flex: none; color: var(--accent); font-size: 24px; line-height: 1; transition: transform 0.2s ease; }
+      .plan-card.expanded .plan-chevron { transform: rotate(180deg); }
+      .plan-delete-x { flex: none; width: 54px; align-self: stretch; color: #fca5a5; font-size: 21px; font-weight: 900; }
+      .plan-view { border-top: 1px solid var(--border); padding: 18px 16px 16px; }
+      .plan-view h3 { font-size: 27px; }
+      .plan-view .card-meta { font-size: 17px; }
+      .plan-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+      .plan-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; min-width: 0; }
+      .plan-stat .v { display: block; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .plan-stat .k { display: block; margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--dim); line-height: 1.3; }
+      .plan-view .station-list-text { font-size: 19px; padding-top: 6px; }
+      .plan-view .card-actions button.edit-plan { background: var(--accent); color: #fff; }
+      .designer-back { min-height: 50px; border-radius: 999px; background: var(--surface2); padding: 11px 18px; font-size: 16px; font-weight: 900; margin-bottom: 16px; }
+      .card-actions button.delete-designer { color: #fca5a5; }
       @media (max-width: 420px) { .tab-bar button { font-size: 15px; } .filter-grid { grid-template-columns: 1fr; } }
 
       @media (prefers-reduced-motion: reduce) {
         .bar > div { transition: none; }
         button:active { transform: none; }
-        .help-chevron { transition: none; }
+        .help-chevron, .plan-chevron { transition: none; }
       }
     </style>
   </head>
@@ -491,7 +519,7 @@
             <li><strong>Rest between rounds (sec) − / +</strong> — the longer rest after each round, in seconds.</li>
             <li><strong>Get ready (seconds) − / +</strong> — waiting time before the first exercise starts, in seconds.</li>
             <li><strong>Preset name (orange label under “My presets”)</strong> — tap it to load those saved settings.</li>
-            <li><strong>✕ on a preset</strong> — deletes that saved preset.</li>
+            <li><strong>✕ on a preset</strong> — asks for confirmation, then deletes that saved preset.</li>
             <li><strong>Preset name box + Save preset</strong> — type a name, then tap Save preset to keep these settings for later.</li>
           </ul>
 
@@ -500,12 +528,13 @@
           <ul>
             <li><strong>⏱ Timer / 📋 Circuit plans / 🕘 History</strong> — the three tabs under the app name. Timer is the timer you already know and opens first.</li>
             <li><strong>📋 Circuit plans = your archive</strong> — plans are only an archive of sessions you prepared. They are <strong>not connected to the timer</strong>: a plan never starts the timer, and the timer never writes to History. Use the ⏱ Timer tab on its own, exactly as before.</li>
-            <li><strong>+ New circuit plan</strong> — plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box and an optional note / equipment box under it. Use ↑ ↓ to reorder stations and ✕ to remove one. Your draft saves automatically while you design.</li>
+            <li><strong>+ New circuit plan</strong> — plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box and an optional note / equipment box under it. Use ↑ ↓ to reorder stations and ✕ to remove one (it asks for confirmation first). Your draft saves automatically while you design.</li>
             <li><strong>Superset</strong> — inside a station, tap <strong>＋ Add exercise to this station (superset)</strong> to add a second or third exercise to the same station. They are labelled 3A, 3B, 3C and count as one station. Each superset exercise has its own big box, note and Remove button.</li>
             <li><strong>Save plan</strong> — saves the plan in your archive on this phone (and in auto backup). There is no “get ready” time in a plan.</li>
             <li><strong>↻ Use again</strong> — on an archived plan: makes a copy with today's date (name, gym, stations and supersets copied) and opens it in the editor, so you can change anything before saving it as a new plan. The original plan stays untouched.</li>
             <li><strong>✓ Mark as done</strong> — on an archived plan: choose the date (today by default) and gym, then Save to history. That is how a plan gets into History — by hand, not from the timer.</li>
-            <li><strong>Edit / Duplicate / Delete</strong> — on a saved plan. Delete asks first and names the plan.</li>
+            <li><strong>Drop-down plans</strong> — each plan is one closed row (name, date, gym, stations). Tap the row to open it and <strong>see</strong> the whole plan — that view is read-only, with no boxes to change by accident. Only one plan opens at a time. Use <strong>Search plans</strong> to find a plan by name or gym.</li>
+            <li><strong>✎ Edit / Duplicate / ✕ Delete</strong> — inside an opened plan. Edit opens a separate editor section; Save or Cancel / ← Back returns you to the plan view. Pressing ✕ always asks for confirmation first and names the plan, so nothing is deleted by one wrong tap.</li>
             <li><strong>🕘 History</strong> — which plan was done, on which date, at which gym, newest first. Filter by gym or by plan (each filter works on its own), tap an entry to see its stations and supersets, edit an entry's date or gym, or delete an entry. Editing a plan later never changes old history.</li>
             <li><strong>☁️ Auto backup</strong> — on the 📋 Circuit plans tab, at the top. It is on automatically: every time you add, edit, use again, duplicate or delete a plan, mark a plan as done, and every history, settings or preset change, is backed up to the cloud about a second later. The status shows “☁️ Auto backup on · saved” with the time, “saving…” while it saves, or “offline — will retry” when there is no internet (your plans stay safe on this phone and the backup retries when you are back online).</li>
             <li><strong>Your backup code + Copy code</strong> — in the ☁️ Auto backup card on the 📋 Circuit plans tab. Save this code somewhere safe (Notes). With this code you can restore your plans on any phone, even if this icon is deleted.</li>
@@ -635,7 +664,7 @@
         <section id="plansPanel" role="tabpanel" aria-labelledby="tabPlans" hidden>
           <div class="panel-head">
             <h2 class="panel-title">📋 Circuit plans</h2>
-            <p class="panel-sub">Your archive of prepared circuit plans — plan name, gym, date, stations and supersets. Plans are not connected to the timer. Use ↻ Use again to reuse a plan, and ✓ Mark as done to put it in History.</p>
+            <p class="panel-sub">Your archive of prepared circuit plans. Each plan is a drop-down row — tap it to see the whole plan (view only, nothing to edit by accident), then tap ✎ Edit if you want to change it. Plans are not connected to the timer.</p>
           </div>
           <section class="backup-card" aria-label="Automatic cloud backup">
             <h3>☁️ Auto backup</h3>
@@ -668,7 +697,8 @@
             </div>
           </div>
 
-          <section class="designer" id="planDesigner" aria-label="Circuit plan designer" hidden>
+          <section class="designer" id="planDesigner" aria-label="Circuit plan editor" hidden>
+            <button type="button" class="designer-back" id="backDesignerBtn">← Back to plans</button>
             <h3 id="designerTitle">New circuit plan</h3>
             <p class="designer-sub" id="designerSub"></p>
             <div class="plan-field">
@@ -698,10 +728,16 @@
             <div class="card-actions">
               <button type="button" class="save-plan" id="savePlanBtn">Save plan</button>
               <button type="button" id="cancelDesignerBtn">Cancel</button>
+              <button type="button" class="delete-designer" id="deleteDesignerPlanBtn" hidden>✕ Delete this plan</button>
             </div>
             <p class="note" style="margin-top:14px;font-size:14px;line-height:1.45;color:var(--dim)">Your draft saves automatically on this phone while you design, so nothing is lost if you close the app.</p>
           </section>
 
+          <div class="plan-search-wrap" id="planSearchWrap">
+            <label for="planSearchInput">Search plans</label>
+            <input id="planSearchInput" type="search" autocomplete="off" placeholder="Search by plan name or gym" />
+            <p class="plans-count" id="plansCount" role="status"></p>
+          </div>
           <div id="plansList"></div>
         </section>
 
@@ -729,7 +765,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Plans archive + supersets</span></p>
+          <p class="version-label"><span>Version 30 Dec 2026 · Plans drop-down + view</span></p>
         </footer>
       </main>
     </div>
@@ -1166,6 +1202,10 @@
       var planDraft = null;         /* autosaved designer draft */
       var activeTab = "timer";      /* timer | plans | history */
       var markDonePlanId = null;    /* plan whose Mark-as-done form is open */
+      var expandedPlanId = null;    /* the one plan drop-down open (view mode) */
+      var planSearch = "";          /* filter for the plans drop-down list */
+      var designerReturnPlanId = null; /* plan view to return to from the editor */
+      var designerDirty = false;    /* editor changed since it was opened */
       var editingHistoryId = null;  /* history entry whose date/gym form is open */
       var histGymFilter = "";
       var histPlanFilter = "";
@@ -2762,10 +2802,13 @@
           del.type = "button"; del.className = "del"; del.textContent = "✕";
           del.setAttribute("aria-label", "Delete preset " + presetChipLabel(p));
           del.addEventListener("click", function () {
-            presets = presets.filter(function (x) { return x.id !== p.id; });
-            if (activePresetId === p.id) activePresetId = null;
-            savePresets(); saveSettingsSoon(); renderSetup();
-            notice("Preset deleted.");
+            showConfirm("Delete preset “" + presetChipLabel(p) + "”?",
+              "This cannot be undone.", "Delete", function () {
+                presets = presets.filter(function (x) { return x.id !== p.id; });
+                if (activePresetId === p.id) activePresetId = null;
+                savePresets(); saveSettingsSoon(); renderSetup();
+                notice("Preset deleted.");
+              }, "Cancel");
           });
           chip.appendChild(load); chip.appendChild(del);
           host.appendChild(chip);
@@ -3638,10 +3681,11 @@
 
       /* in-page confirm (names what will be deleted) */
       var confirmCallback = null;
-      function showConfirm(title, msg, yesLabel, onYes) {
+      function showConfirm(title, msg, yesLabel, onYes, noLabel) {
         $("confirmTitle").textContent = title;
         $("confirmMsg").textContent = msg;
         $("confirmYesBtn").textContent = yesLabel || "Delete";
+        $("confirmNoBtn").textContent = noLabel || "Keep";
         confirmCallback = onYes;
         $("confirmOverlay").hidden = false;
         $("confirmNoBtn").focus();
@@ -3694,7 +3738,8 @@
         };
       }
       function saveDraft() { if (planDraft) storageSet(DRAFT_KEY, planDraft); }
-      function clearDraft() { planDraft = null; storageRemove(DRAFT_KEY); }
+      function touchDraft() { designerDirty = true; saveDraft(); }
+      function clearDraft() { planDraft = null; designerDirty = false; storageRemove(DRAFT_KEY); }
       function draftTotalText() {
         if (!planDraft) return "";
         var cfg = {
@@ -3723,7 +3768,7 @@
             var t = planDraft.stations[i - 1];
             planDraft.stations[i - 1] = planDraft.stations[i];
             planDraft.stations[i] = t;
-            saveDraft(); renderStationRows();
+            touchDraft(); renderStationRows();
           });
           up.disabled = i === 0;
           up.setAttribute("aria-label", "Move station " + (i + 1) + " up");
@@ -3732,7 +3777,7 @@
             var t = planDraft.stations[i + 1];
             planDraft.stations[i + 1] = planDraft.stations[i];
             planDraft.stations[i] = t;
-            saveDraft(); renderStationRows();
+            touchDraft(); renderStationRows();
           });
           down.disabled = i === planDraft.stations.length - 1;
           down.setAttribute("aria-label", "Move station " + (i + 1) + " down");
@@ -3741,8 +3786,14 @@
               $("designerNotice").textContent = "A plan needs at least 1 station.";
               return;
             }
-            planDraft.stations.splice(i, 1);
-            saveDraft(); renderStationRows(); renderDesignerTotal();
+            var names = st.exercises.map(function (e) { return e.name.trim(); })
+              .filter(Boolean).join(" + ");
+            showConfirm("Delete station " + stationLabel(i, st) + "?",
+              (names ? "“" + names + "” — " : "") + "this removes the station from the plan you are editing.",
+              "Delete", function () {
+                planDraft.stations.splice(i, 1);
+                touchDraft(); renderStationRows(); renderDesignerTotal();
+              }, "Cancel");
           });
           del.setAttribute("aria-label", "Remove station " + (i + 1));
           btns.appendChild(up); btns.appendChild(down); btns.appendChild(del);
@@ -3759,8 +3810,13 @@
             labelRow.appendChild(lab);
             if (isSuper) {
               var removeEx = actionButton("✕ Remove", "remove-exercise", function () {
-                planDraft.stations[i].exercises.splice(j, 1);
-                saveDraft(); renderStationRows(); renderDesignerTotal();
+                showConfirm("Remove exercise " + label + "?",
+                  (ex.name.trim() ? "“" + ex.name.trim() + "” — " : "") +
+                  "this removes it from station " + (i + 1) + " in the plan you are editing.",
+                  "Remove", function () {
+                    planDraft.stations[i].exercises.splice(j, 1);
+                    touchDraft(); renderStationRows(); renderDesignerTotal();
+                  }, "Cancel");
               });
               removeEx.setAttribute("aria-label",
                 "Remove superset exercise " + label + " from station " + (i + 1));
@@ -3775,7 +3831,7 @@
             nameIn.setAttribute("data-station", String(i));
             nameIn.setAttribute("data-exercise", String(j));
             nameIn.addEventListener("input", function () {
-              planDraft.stations[i].exercises[j].name = nameIn.value; saveDraft();
+              planDraft.stations[i].exercises[j].name = nameIn.value; touchDraft();
             });
             block.appendChild(nameIn);
             var noteIn = el("input", "exercise-note-input");
@@ -3784,7 +3840,7 @@
             noteIn.value = ex.note;
             noteIn.setAttribute("aria-label", "Station " + label + " note or equipment");
             noteIn.addEventListener("input", function () {
-              planDraft.stations[i].exercises[j].note = noteIn.value; saveDraft();
+              planDraft.stations[i].exercises[j].note = noteIn.value; touchDraft();
             });
             block.appendChild(noteIn);
             row.appendChild(block);
@@ -3797,7 +3853,7 @@
                 return;
               }
               planDraft.stations[i].exercises.push(blankExercise());
-              saveDraft();
+              touchDraft();
               renderStationRows(i, planDraft.stations[i].exercises.length - 1);
               renderDesignerTotal();
             });
@@ -3812,8 +3868,17 @@
           if (target) target.focus();
         }
       }
-      function openDesigner(draft) {
+      function syncPlansChrome() {
+        var editing = !$("planDesigner").hidden;
+        $("plansList").hidden = editing;
+        $("planSearchWrap").hidden = editing;
+        $("newPlanBtn").hidden = editing;
+        if (editing) $("draftBanner").hidden = true;
+      }
+      function openDesigner(draft, returnPlanId, fromDraft) {
         planDraft = draft;
+        designerDirty = !!fromDraft;
+        designerReturnPlanId = returnPlanId || draft.editingId || null;
         saveDraft();
         $("designerTitle").textContent = draft.editingId
           ? "Edit circuit plan"
@@ -3821,7 +3886,12 @@
         $("designerSub").textContent = draft.reuseName
           ? "Copy of “" + draft.reuseName + "” with today's date. Change anything you " +
             "want, then Save plan — the original stays untouched."
-          : "Archive only — this plan is not connected to the timer.";
+          : draft.editingId
+            ? "You are editing this plan in its own section. Save, or Cancel / ← Back to return to the plan view without saving."
+            : "Archive only — this plan is not connected to the timer.";
+        $("backDesignerBtn").textContent = designerReturnPlanId
+          ? "← Back to plan view" : "← Back to plans";
+        $("deleteDesignerPlanBtn").hidden = !draft.editingId;
         $("savePlanBtn").textContent = draft.reuseName
           ? "Save as new plan" : "Save plan";
         $("planNameInput").value = draft.name;
@@ -3843,11 +3913,27 @@
         renderDesignerTotal();
         $("planDesigner").hidden = false;
         $("draftBanner").hidden = true;
+        syncPlansChrome();
         $("planDesigner").scrollIntoView({ behavior: "smooth", block: "start" });
       }
       function closeDesigner() {
+        /* Back/Cancel with no changes: no unsaved-draft banner.
+           With changes the draft stays autosaved for Continue/Discard. */
+        if (!designerDirty) clearDraft();
         $("planDesigner").hidden = true;
+        if (designerReturnPlanId &&
+            circuitPlans.some(function (x) { return x.id === designerReturnPlanId; })) {
+          expandedPlanId = designerReturnPlanId;
+        }
+        designerReturnPlanId = null;
         renderPlans();
+        scrollToExpandedPlan();
+      }
+      function scrollToExpandedPlan() {
+        if (!expandedPlanId) return;
+        var node = $("plansList").querySelector(
+          '[data-plan-id="' + expandedPlanId.replace(/"/g, "") + '"]');
+        if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       function collectDraftNumbers() {
         if (!planDraft) return;
@@ -3877,7 +3963,7 @@
           if (circuitPlans[i].id === planDraft.editingId) existing = circuitPlans[i];
         }
         var plan = sanitizePlan({
-          id: existing ? existing.id : ("plan" + Date.now()),
+          id: existing ? existing.id : ("plan" + Date.now() + Math.floor(Math.random() * 1e6)),
           name: planDraft.name, gym: planDraft.gym, date: planDraft.date,
           createdAt: existing ? existing.createdAt : now, updatedAt: now,
           rounds: planDraft.rounds, workSec: planDraft.workSec, restSec: planDraft.restSec,
@@ -3891,8 +3977,11 @@
         }
         saveCircuitPlans();
         clearDraft();
+        designerReturnPlanId = null;
+        expandedPlanId = plan.id;
         $("planDesigner").hidden = true;
         renderPlans();
+        scrollToExpandedPlan();
         $("plansNotice").textContent = (wasReuse
           ? "Saved as new plan “" + plan.name + "”"
           : "Plan “" + plan.name + "” saved") +
@@ -3920,7 +4009,39 @@
         saveHistory();
         return entry;
       }
+      /* Every ✕ / Delete on a plan asks first, naming the plan. */
+      function confirmDeletePlan(plan) {
+        showConfirm("Delete plan “" + plan.name + "”?",
+          "Delete plan '" + plan.name + "' (" + formatPlanDate(plan.date) +
+          (plan.gym ? ", " + plan.gym : "") + ")? This cannot be undone. " +
+          "Its history entries stay.",
+          "Delete", function () {
+            circuitPlans = circuitPlans.filter(function (x) { return x.id !== plan.id; });
+            if (markDonePlanId === plan.id) markDonePlanId = null;
+            if (expandedPlanId === plan.id) expandedPlanId = null;
+            if (designerReturnPlanId === plan.id) designerReturnPlanId = null;
+            if (planDraft && planDraft.editingId === plan.id) {
+              clearDraft();
+              $("planDesigner").hidden = true;
+            }
+            saveCircuitPlans(); /* auto backup follows the delete */
+            renderPlans();
+            $("plansNotice").textContent = "Plan “" + plan.name + "” deleted.";
+          }, "Cancel");
+      }
+      function planMatchesSearch(plan, q) {
+        if (!q) return true;
+        var hay = (plan.name + " " + plan.gym + " " + formatPlanDate(plan.date) + " " +
+          plan.stations.map(function (st) {
+            return st.exercises.map(function (e) { return e.name; }).join(" ");
+          }).join(" ")).toLowerCase();
+        return q.split(/\s+/).every(function (word) { return hay.indexOf(word) >= 0; });
+      }
+      /* Drop-down archive: every plan is one collapsed row; tapping it
+         opens a READ-ONLY view (no input boxes) — one at a time.
+         Editing happens only in the separate editor section. */
       function renderPlans() {
+        syncPlansChrome();
         var banner = $("draftBanner");
         if (planDraft && $("planDesigner").hidden) {
           $("draftText").textContent = "Unsaved draft" +
@@ -3932,98 +4053,152 @@
         }
         var host = $("plansList");
         host.innerHTML = "";
-        var plans = sortedPlans();
-        if (!plans.length) {
+        var all = sortedPlans();
+        var q = planSearch.trim().toLowerCase();
+        var plans = all.filter(function (plan) { return planMatchesSearch(plan, q); });
+        $("plansCount").textContent = !all.length ? "" :
+          q ? plans.length + " of " + all.length + (all.length === 1 ? " plan" : " plans")
+            : all.length + (all.length === 1 ? " plan" : " plans") + " — tap a plan to see it";
+        if (!all.length) {
           host.appendChild(el("div", "empty-note", "No circuit plans yet — tap + New circuit plan"));
           return;
         }
-        plans.forEach(function (plan) {
-          var card = el("article", "plan-card");
-          card.appendChild(el("h3", "", plan.name));
-          var meta = el("p", "card-meta");
-          meta.appendChild(el("strong", "", plan.gym || "No gym"));
-          meta.appendChild(document.createTextNode(" · " + formatPlanDate(plan.date)));
-          meta.appendChild(document.createElement("br"));
-          meta.appendChild(document.createTextNode(planSummaryText(plan)));
-          card.appendChild(meta);
-          appendStationList(card, plan.stations);
+        if (!plans.length) {
+          host.appendChild(el("div", "empty-note",
+            "No plan matches “" + planSearch.trim() + "” — clear the search to see all plans."));
+          return;
+        }
+        plans.forEach(function (plan, idx) {
+          var isOpen = expandedPlanId === plan.id;
+          var card = el("article", "plan-card" + (isOpen ? " expanded" : ""));
+          card.setAttribute("data-plan-id", plan.id);
 
-          if (markDonePlanId === plan.id) {
-            var form = el("div", "inline-form");
-            form.appendChild(el("h4", "", "✓ Mark “" + plan.name + "” as done"));
-            var dateField = el("div", "plan-field");
-            var dateLabel = el("label", "", "Date done");
-            dateLabel.htmlFor = "markDoneDate-" + plan.id;
-            var dateIn = el("input");
-            dateIn.type = "date"; dateIn.id = "markDoneDate-" + plan.id;
-            dateIn.value = todayISO();
-            dateField.appendChild(dateLabel); dateField.appendChild(dateIn);
-            form.appendChild(dateField);
-            var gymField = el("div", "plan-field");
-            var gymLabel = el("label", "", "Gym");
-            gymLabel.htmlFor = "markDoneGym-" + plan.id;
-            var gymIn = el("input");
-            gymIn.type = "text"; gymIn.autocomplete = "off";
-            gymIn.id = "markDoneGym-" + plan.id;
-            gymIn.value = plan.gym;
-            gymIn.placeholder = "e.g. PlayFit";
-            gymIn.setAttribute("list", "gymSuggestions");
-            gymField.appendChild(gymLabel); gymField.appendChild(gymIn);
-            form.appendChild(gymField);
-            var formActions = el("div", "card-actions");
-            formActions.appendChild(actionButton("Save to history", "mark-done", function () {
-              var entry = markPlanDone(plan, dateIn.value || todayISO(), gymIn.value);
-              markDonePlanId = null;
-              renderPlans();
-              $("plansNotice").textContent = "✓ “" + entry.planName + "” marked as done · " +
-                formatPlanDate(entry.date) + (entry.gym ? " · " + entry.gym : "") +
-                " — see the 🕘 History tab.";
-            }));
-            formActions.appendChild(actionButton("Cancel", "", function () {
-              markDonePlanId = null;
-              renderPlans();
-            }));
-            form.appendChild(formActions);
-            card.appendChild(form);
-          }
+          /* --- collapsed drop-down row --- */
+          var head = el("div", "plan-row-head");
+          var toggle = el("button", "plan-toggle");
+          toggle.type = "button";
+          toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          toggle.setAttribute("aria-controls", "planView-" + idx);
+          toggle.setAttribute("aria-label",
+            (isOpen ? "Hide plan " : "See plan ") + plan.name);
+          var main = el("span", "plan-row-main");
+          main.appendChild(el("span", "plan-row-name", plan.name));
+          main.appendChild(el("span", "plan-row-meta",
+            formatPlanDate(plan.date) + " · " + (plan.gym || "No gym") + " · " +
+            stationsSummaryText(plan.stations)));
+          toggle.appendChild(main);
+          toggle.appendChild(el("span", "plan-chevron", "▾"));
+          toggle.addEventListener("click", function () {
+            expandedPlanId = isOpen ? null : plan.id;
+            if (expandedPlanId !== plan.id) markDonePlanId = null;
+            renderPlans();
+          });
+          head.appendChild(toggle);
+          var delX = actionButton("✕", "plan-delete-x", function () {
+            confirmDeletePlan(plan);
+          });
+          delX.setAttribute("aria-label", "Delete plan " + plan.name);
+          head.appendChild(delX);
+          card.appendChild(head);
 
-          var actions = el("div", "card-actions");
-          actions.appendChild(actionButton("✓ Mark as done", "mark-done", function () {
-            markDonePlanId = markDonePlanId === plan.id ? null : plan.id;
-            renderPlans();
-          }));
-          actions.appendChild(actionButton("↻ Use again", "use-again", function () {
-            markDonePlanId = null;
-            openDesigner(draftReusePlan(plan));
-          }));
-          actions.appendChild(actionButton("Edit", "", function () {
-            markDonePlanId = null;
-            openDesigner(draftFromPlan(plan));
-          }));
-          actions.appendChild(actionButton("Duplicate", "", function () {
-            var copy = sanitizePlan(Object.assign({}, plan, {
-              id: "plan" + Date.now(), name: plan.name + " copy", date: todayISO(),
-              createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-              stations: cloneStations(plan.stations)
-            }));
-            circuitPlans.push(copy);
-            saveCircuitPlans();
-            renderPlans();
-            $("plansNotice").textContent = "Duplicated as “" + copy.name + "” · " + formatPlanDate(copy.date) + ".";
-          }));
-          actions.appendChild(actionButton("Delete", "danger", function () {
-            showConfirm("Delete “" + plan.name + "”?",
-              "This deletes the plan" + (plan.gym ? " (" + plan.gym + ")" : "") +
-              " from this phone. Its history entries stay.",
-              "Delete plan", function () {
-                circuitPlans = circuitPlans.filter(function (x) { return x.id !== plan.id; });
-                if (markDonePlanId === plan.id) markDonePlanId = null;
-                saveCircuitPlans();
+          /* --- expanded read-only view --- */
+          if (isOpen) {
+            var view = el("div", "plan-view");
+            view.id = "planView-" + idx;
+            view.appendChild(el("h3", "", plan.name));
+            var meta = el("p", "card-meta");
+            meta.appendChild(el("strong", "", plan.gym || "No gym"));
+            meta.appendChild(document.createTextNode(" · " + formatPlanDate(plan.date)));
+            view.appendChild(meta);
+            var stats = el("div", "plan-stats");
+            [
+              [String(plan.rounds), plan.rounds === 1 ? "round" : "rounds"],
+              [plan.workSec + "s", "work"],
+              [plan.restSec + "s", "rest / move"],
+              [plan.roundRestSec + "s", "between rounds"],
+              [String(plan.stations.length),
+                plan.stations.length === 1 ? "station" : "stations"],
+              [formatClock(totalSeconds(planConfig(plan))), "total time"]
+            ].forEach(function (pair) {
+              var stat = el("div", "plan-stat");
+              stat.appendChild(el("span", "v", pair[0]));
+              stat.appendChild(el("span", "k", pair[1]));
+              stats.appendChild(stat);
+            });
+            view.appendChild(stats);
+            appendStationList(view, plan.stations);
+
+            if (markDonePlanId === plan.id) {
+              var form = el("div", "inline-form");
+              form.appendChild(el("h4", "", "✓ Mark “" + plan.name + "” as done"));
+              var dateField = el("div", "plan-field");
+              var dateLabel = el("label", "", "Date done");
+              dateLabel.htmlFor = "markDoneDate-" + idx;
+              var dateIn = el("input");
+              dateIn.type = "date"; dateIn.id = "markDoneDate-" + idx;
+              dateIn.value = todayISO();
+              dateField.appendChild(dateLabel); dateField.appendChild(dateIn);
+              form.appendChild(dateField);
+              var gymField = el("div", "plan-field");
+              var gymLabel = el("label", "", "Gym");
+              gymLabel.htmlFor = "markDoneGym-" + idx;
+              var gymIn = el("input");
+              gymIn.type = "text"; gymIn.autocomplete = "off";
+              gymIn.id = "markDoneGym-" + idx;
+              gymIn.value = plan.gym;
+              gymIn.placeholder = "e.g. PlayFit";
+              gymIn.setAttribute("list", "gymSuggestions");
+              gymField.appendChild(gymLabel); gymField.appendChild(gymIn);
+              form.appendChild(gymField);
+              var formActions = el("div", "card-actions");
+              formActions.appendChild(actionButton("Save to history", "mark-done", function () {
+                var entry = markPlanDone(plan, dateIn.value || todayISO(), gymIn.value);
+                markDonePlanId = null;
                 renderPlans();
-                $("plansNotice").textContent = "Plan “" + plan.name + "” deleted.";
-              });
-          }));
-          card.appendChild(actions);
+                $("plansNotice").textContent = "✓ “" + entry.planName + "” marked as done · " +
+                  formatPlanDate(entry.date) + (entry.gym ? " · " + entry.gym : "") +
+                  " — see the 🕘 History tab.";
+              }));
+              formActions.appendChild(actionButton("Cancel", "", function () {
+                markDonePlanId = null;
+                renderPlans();
+              }));
+              form.appendChild(formActions);
+              view.appendChild(form);
+            }
+
+            var actions = el("div", "card-actions");
+            actions.appendChild(actionButton("✓ Mark as done", "mark-done", function () {
+              markDonePlanId = markDonePlanId === plan.id ? null : plan.id;
+              renderPlans();
+            }));
+            actions.appendChild(actionButton("✎ Edit", "edit-plan", function () {
+              markDonePlanId = null;
+              openDesigner(draftFromPlan(plan), plan.id);
+            }));
+            actions.appendChild(actionButton("↻ Use again", "use-again", function () {
+              markDonePlanId = null;
+              openDesigner(draftReusePlan(plan), plan.id);
+            }));
+            actions.appendChild(actionButton("Duplicate", "", function () {
+              var copy = sanitizePlan(Object.assign({}, plan, {
+                id: "plan" + Date.now() + Math.floor(Math.random() * 1e6), name: plan.name + " copy", date: todayISO(),
+                createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+                stations: cloneStations(plan.stations)
+              }));
+              circuitPlans.push(copy);
+              expandedPlanId = copy.id;
+              saveCircuitPlans();
+              renderPlans();
+              scrollToExpandedPlan();
+              $("plansNotice").textContent = "Duplicated as “" + copy.name + "” · " + formatPlanDate(copy.date) + ".";
+            }));
+            actions.appendChild(actionButton("✕ Delete plan", "danger", function () {
+              confirmDeletePlan(plan);
+            }));
+            view.appendChild(actions);
+            card.appendChild(view);
+          }
           host.appendChild(card);
         });
       }
@@ -4187,7 +4362,7 @@
          data is never deleted by a failed backup: offline changes stay
          on the phone, marked dirty, and retry when back online. */
       var BACKUP_ENDPOINT = "https://food-log-foods.ali-8fbfaa.workers.dev/circuit-backup";
-      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Plans archive + supersets";
+      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Plans drop-down + view";
       var backupState = null;      /* {code, enabled, dirty, localUpdatedAt, lastSavedAt, restorePending} */
       var backupTimer = null;
       var backupInFlight = false;
@@ -4376,6 +4551,7 @@
           storageSet(SETTINGS_KEY, { config: config, activePresetId: activePresetId });
           storageSet(PRESETS_KEY, presets);
           histGymFilter = ""; histPlanFilter = ""; expandedHistoryId = null;
+          expandedPlanId = null; markDonePlanId = null; planSearch = ""; $("planSearchInput").value = "";
           syncFieldInputs();
           renderSetup();
           renderPlans();
@@ -4655,7 +4831,11 @@
         $("tabHistory").addEventListener("click", function () { switchTab("history"); });
         $("newPlanBtn").addEventListener("click", function () { openDesigner(blankDraft()); });
         $("draftContinueBtn").addEventListener("click", function () {
-          if (planDraft) openDesigner(planDraft);
+          if (planDraft) openDesigner(planDraft, planDraft.editingId || expandedPlanId, true);
+        });
+        $("planSearchInput").addEventListener("input", function () {
+          planSearch = $("planSearchInput").value;
+          renderPlans();
         });
         $("draftDiscardBtn").addEventListener("click", function () {
           clearDraft();
@@ -4669,19 +4849,31 @@
             return;
           }
           planDraft.stations.push(blankStation());
-          saveDraft(); renderStationRows(); renderDesignerTotal();
+          touchDraft(); renderStationRows(); renderDesignerTotal();
         });
         ["planNameInput", "planGymInput", "planDateInput", "planRoundsInput",
          "planWorkInput", "planRestInput", "planRoundRestInput"
         ].forEach(function (id) {
           $(id).addEventListener("input", function () {
-            collectDraftNumbers(); saveDraft(); renderDesignerTotal();
+            collectDraftNumbers(); touchDraft(); renderDesignerTotal();
           });
         });
         $("savePlanBtn").addEventListener("click", function () { savePlanFromDesigner(); });
         $("cancelDesignerBtn").addEventListener("click", function () {
-          /* Draft stays autosaved; the banner offers Continue / Discard. */
+          /* Draft stays autosaved; the banner offers Continue / Discard.
+             Back returns to the expanded view of the plan being edited. */
           closeDesigner();
+        });
+        $("backDesignerBtn").addEventListener("click", function () {
+          closeDesigner();
+        });
+        $("deleteDesignerPlanBtn").addEventListener("click", function () {
+          if (!planDraft || !planDraft.editingId) return;
+          var plan = null;
+          circuitPlans.forEach(function (x) {
+            if (x.id === planDraft.editingId) plan = x;
+          });
+          if (plan) confirmDeletePlan(plan);
         });
         $("histGymFilter").addEventListener("change", function () {
           histGymFilter = $("histGymFilter").value;
@@ -4919,7 +5111,7 @@
          guard stops reload loops if the cache still serves the old
          copy. Any failure (offline, file://, blocked) is silent. */
       (function () {
-        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Plans archive + supersets";
+        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Plans drop-down + view";
         function check() {
           try {
             if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
