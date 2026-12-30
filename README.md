@@ -1,4 +1,4 @@
-# Circuit Timer by Ali
+# Circuit Coach by Ali
 
 Developed by **Ali Bozorgmehr** ([@ali.science.fitness](https://www.instagram.com/ali.science.fitness))
 
@@ -14,12 +14,12 @@ Open https://ali-bozorgmehr.github.io/circuit-timer/ in your browser, then:
 
 **iPhone — Safari** (only Safari can install on iPhone)
 1. Tap **Share** → scroll down → **Add to Home Screen** → **Add**
-2. Tap the **Circuit Timer by Ali** icon on your Home Screen
+2. Tap the **Circuit Coach by Ali** icon on your Home Screen
 - Chrome/Firefox on iPhone cannot install apps — open the link in **Safari** instead.
 
 **Android — Chrome**
 1. Tap the **⋮ menu** → **Add to Home screen** / **Install app**
-2. Tap the **Circuit Timer by Ali** icon on your Home Screen
+2. Tap the **Circuit Coach by Ali** icon on your Home Screen
 
 **Android — Samsung Internet**
 1. Tap the **☰ menu** → **Add page to** → **Home screen**
