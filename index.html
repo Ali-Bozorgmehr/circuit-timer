@@ -317,7 +317,8 @@
       .weight-field label, .band-custom-label { display: block; font-size: 14px; font-weight: 800; color: var(--dim); margin-bottom: 8px; }
       .band-custom-label { margin-top: 12px; }
       .weight-row { display: flex; align-items: center; gap: 10px; }
-      .weight-input { width: 150px; max-width: 55vw; min-height: 58px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); padding: 12px 16px; font-size: 20px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+      .weight-input { width: 100%; min-width: 0; flex: 1; min-height: 58px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); padding: 12px 16px; font-size: 18px; font-weight: 900; text-align: left; outline: none; }
+      .weight-input::placeholder { font-size: 15px; font-weight: 700; }
       .weight-input:focus, .band-custom-input:focus { outline: 2px solid var(--accent); }
       .weight-unit { font-size: 18px; font-weight: 900; color: var(--dim); }
       .band-custom-input { width: 100%; min-height: 56px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); padding: 12px 16px; font-size: 17px; font-weight: 800; outline: none; }
@@ -564,7 +565,7 @@
             <li><strong>⏱ Timer / 📋 Circuit plans / 🕘 History</strong> — the three tabs under the app name. Timer is the timer you already know and opens first.</li>
             <li><strong>📋 Circuit plans = your archive</strong> — plans are only an archive of sessions you prepared. They are <strong>not connected to the timer</strong>: a plan never starts the timer, and the timer never writes to History. Use the ⏱ Timer tab on its own, exactly as before.</li>
             <li><strong>+ New circuit plan</strong> — below your plans on the 📋 Circuit plans tab (your plans come first). Plan name, gym (your earlier gyms are suggested) and date (today automatically, changeable), rounds and times, then your stations. Each station has one big exercise box, instrument choices under it (see below) and an optional note box. Use ↑ ↓ to reorder stations and ✕ to remove one (it asks for confirmation first). Your draft saves automatically while you design.</li>
-            <li><strong>Instrument + weight / band color</strong> — under every exercise (also each superset exercise) choose <strong>Dumbbell</strong>, <strong>Barbell</strong>, <strong>Ball</strong>, <strong>Elastic band</strong> or <strong>Body weight</strong>. Dumbbell, barbell and ball ask for a <strong>weight in kg</strong> (a decimal comma works, for example 7,5). Elastic band asks for the <strong>band color</strong> — tap Yellow, Red, Green, Blue, Black or Purple, or type your own color; there is no weight for a band. Body weight has no weight and no color. When you type an exercise you used before, your earlier exercise names are suggested and a blue <strong>“Last time: …”</strong> line shows the instrument, weight or color you chose last time (with the plan name and date) and fills it in for you — you can always change it, and it never overwrites something you already typed in this edit.</li>
+            <li><strong>Instrument + weight / band color</strong> — under every exercise (also each superset exercise) choose <strong>Dumbbell</strong>, <strong>Barbell</strong>, <strong>Ball</strong>, <strong>Elastic band</strong> or <strong>Body weight</strong>. Dumbbell, barbell and ball ask for a <strong>weight — write anything</strong>, for example <strong>10 kg</strong>, <strong>2 x 10</strong>, <strong>8-12</strong>, <strong>10 kg each hand</strong> or <strong>heavy</strong> (a plain number like 7,5 is shown with kg). Elastic band asks for the <strong>band color</strong> — tap Yellow, Red, Green, Blue, Black or Purple, or type your own color; there is no weight for a band. Body weight has no weight and no color. When you type an exercise you used before, your earlier exercise names are suggested and a blue <strong>“Last time: …”</strong> line shows the instrument, weight or color you chose last time (with the plan name and date) and fills it in for you — you can always change it, and it never overwrites something you already typed in this edit.</li>
             <li><strong>Superset</strong> — inside a station, tap <strong>＋ Add exercise to this station (superset)</strong> to add a second or third exercise to the same station. They are labelled 3A, 3B, 3C and count as one station. Each superset exercise has its own big box, instrument, weight or band color, note and Remove button.</li>
             <li><strong>Save plan</strong> — saves the plan in your archive on this phone (and in auto backup). There is no “get ready” time in a plan.</li>
             <li><strong>↻ Use again</strong> — on an archived plan: makes a copy with today's date (name, gym, stations, supersets, instruments, weights and band colors copied) and opens it in the editor, so you can change anything before saving it as a new plan. The original plan stays untouched.</li>
@@ -837,7 +838,7 @@
             <strong>Circuit Coach by Ali</strong> — developed by Ali Bozorgmehr<br />
             <span class="handle">@ali.science.fitness</span>
           </p>
-          <p class="version-label"><span>Version 30 Dec 2026 · Instrument + weight</span></p>
+          <p class="version-label"><span>Version 31 Dec 2026 · Weight free text</span></p>
         </footer>
       </main>
     </div>
@@ -3762,7 +3763,7 @@
          a superset, labelled 3A / 3B / 3C and counting as ONE station.
          Old saved stations {name, note} migrate to one exercise. */
       /* Every exercise carries an instrument: dumbbell / barbell / ball
-         (with a weight in kg), elastic band (with a color, no weight),
+         (with a free-text weight), elastic band (with a color, no weight),
          or body weight (no weight, no color). "" = not chosen yet
          (plans saved before instruments existed). */
       var INSTRUMENTS = [
@@ -3784,7 +3785,13 @@
       function isWeightInstrument(id) {
         return id === "dumbbell" || id === "barbell" || id === "ball";
       }
-      /* Weight accepts a decimal comma ("7,5") or dot ("7.5"). */
+      /* Weight is FREE TEXT: Ali can write anything, not only one
+         number — "2 x 10 kg", "10+10", "8-12 kg", "10 kg each hand",
+         "heavy". It is stored exactly as typed (outer spaces trimmed)
+         in the existing weightKg field, so old saved plans, history
+         and backups keep working. A plain number typed on its own
+         ("10", "7,5", "7.5") is shown with kg, as before; any other
+         text is shown exactly as typed, with nothing added. */
       function parseWeightKg(v) {
         if (v == null || v === "") return null;
         var n = Number(String(v).trim().replace(",", "."));
@@ -3796,14 +3803,41 @@
         if (n == null) return "";
         return String(n).replace(".", ",");
       }
+      /* Stored form: free text, or null when empty. An old numeric
+         weight (16, 7.5) becomes its typed form ("16", "7,5") —
+         same value, same display as before. */
+      function normalizeWeightText(v) {
+        if (v == null) return null;
+        if (typeof v === "number") {
+          var f = formatWeightKg(v);
+          return f || null;
+        }
+        var t = String(v).trim().slice(0, 60);
+        return t || null;
+      }
+      /* Editor form: exactly what was typed (old numbers as "7,5"). */
+      function weightInputText(v) {
+        var t = normalizeWeightText(v);
+        return t == null ? "" : t;
+      }
+      /* View form: plain number gains "kg"; free text stays as typed. */
+      function weightDisplayText(v) {
+        var t = normalizeWeightText(v);
+        if (t == null) return "";
+        if (/^\d+(?:[.,]\d+)?$/.test(t)) {
+          var f = formatWeightKg(t);
+          return f ? f + " kg" : t;
+        }
+        return t;
+      }
       /* "Dumbbell · 16 kg" / "Elastic band · Green" / "Body weight" / "" */
       function exerciseDetailText(ex) {
         if (!ex || !ex.instrument) return "";
         var label = instrumentLabel(ex.instrument);
         if (!label) return "";
         if (isWeightInstrument(ex.instrument)) {
-          var w = formatWeightKg(ex.weightKg);
-          return w ? label + " · " + w + " kg" : label;
+          var w = weightDisplayText(ex.weightKg);
+          return w ? label + " · " + w : label;
         }
         if (ex.instrument === "band") {
           var c = String(ex.bandColor || "").trim();
@@ -3852,7 +3886,7 @@
             return {
               name: name, note: String(ex.note || "").trim(),
               instrument: instrument,
-              weightKg: isWeightInstrument(instrument) ? parseWeightKg(weightRaw) : null,
+              weightKg: isWeightInstrument(instrument) ? normalizeWeightText(weightRaw) : null,
               bandColor: instrument === "band" ? bandColor : ""
             };
           }
@@ -3893,7 +3927,7 @@
               /* Values already chosen are never overwritten by a
                  "Last time" prefill while editing. */
               copy._protected = !!(copy.instrument ||
-                parseWeightKg(copy.weightKg) != null || copy.bandColor);
+                normalizeWeightText(copy.weightKg) != null || copy.bandColor);
               copy._autoPrefill = false;
             }
             return copy;
@@ -4258,25 +4292,25 @@
 
         if (isWeightInstrument(ex.instrument)) {
           var field = el("div", "weight-field");
-          var wLabel = el("label", "", "Weight (kg)");
+          var wLabel = el("label", "", "Weight");
           var wId = "weight-" + label + "-" + Math.floor(Math.random() * 1e9);
           wLabel.htmlFor = wId;
           field.appendChild(wLabel);
           var row = el("div", "weight-row");
           var wIn = el("input", "weight-input");
-          wIn.type = "text"; wIn.inputMode = "decimal"; wIn.autocomplete = "off";
+          /* Free text with the full keyboard, not numbers only. */
+          wIn.type = "text"; wIn.inputMode = "text"; wIn.autocomplete = "off";
+          wIn.maxLength = 60;
           wIn.id = wId;
-          wIn.placeholder = "e.g. 10 or 7,5";
-          wIn.value = ex.weightKg == null ? ""
-            : (typeof ex.weightKg === "string" ? ex.weightKg : formatWeightKg(ex.weightKg));
-          wIn.setAttribute("aria-label", "Station " + label + " weight in kg");
+          wIn.placeholder = "Weight — e.g. 10 kg, 2 x 10, 8-12";
+          wIn.value = weightInputText(ex.weightKg);
+          wIn.setAttribute("aria-label", "Station " + label + " weight");
           wIn.addEventListener("input", function () {
             ex.weightKg = wIn.value;
             ex._protected = true; ex._autoPrefill = false;
             onChange();
           });
           row.appendChild(wIn);
-          row.appendChild(el("span", "weight-unit", "kg"));
           field.appendChild(row);
           host.appendChild(field);
         } else if (ex.instrument === "band") {
@@ -5050,7 +5084,7 @@
          data is never deleted by a failed backup: offline changes stay
          on the phone, marked dirty, and retry when back online. */
       var BACKUP_ENDPOINT = "https://food-log-foods.ali-8fbfaa.workers.dev/circuit-backup";
-      var BACKUP_VERSION_LABEL = "Version 30 Dec 2026 · Instrument + weight";
+      var BACKUP_VERSION_LABEL = "Version 31 Dec 2026 · Weight free text";
       var backupState = null;      /* {code, enabled, dirty, localUpdatedAt, lastSavedAt, restorePending} */
       var backupTimer = null;
       var backupInFlight = false;
@@ -5833,7 +5867,7 @@
          guard stops reload loops if the cache still serves the old
          copy. Any failure (offline, file://, blocked) is silent. */
       (function () {
-        var APP_VERSION = "Version 30 Dec 2026 \u00b7 Instrument + weight";
+        var APP_VERSION = "Version 31 Dec 2026 \u00b7 Weight free text";
         function check() {
           try {
             if (!window.fetch || !window.location || !/^https?:$/.test(window.location.protocol)) return;
